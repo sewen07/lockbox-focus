@@ -46,27 +46,21 @@
       transition: background 0.2s ease, color 0.2s ease;
     }
 
-    button, input, select, textarea {
-      font-family: inherit;
-      font-size: 14px;
-      color: inherit;
-    }
-
+    button, input, select, textarea { font-family: inherit; font-size: 14px; color: inherit; }
     button {
       cursor: pointer;
       border: none;
       background: none;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
 
-    /* Layout */
     .app {
       display: grid;
-      grid-template-columns: 248px 1fr;
+      grid-template-columns: 252px 1fr;
       min-height: 100vh;
     }
 
@@ -76,18 +70,13 @@
       padding: 20px 14px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
       position: sticky;
       top: 0;
       height: 100vh;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 4px 8px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px; }
     .brand-icon {
       width: 30px;
       height: 30px;
@@ -100,11 +89,7 @@
       font-size: 15px;
       flex-shrink: 0;
     }
-    .brand-text {
-      font-weight: 650;
-      font-size: 15px;
-      letter-spacing: -0.02em;
-    }
+    .brand-text { font-weight: 650; font-size: 15px; letter-spacing: -0.02em; }
 
     .profile-pill {
       display: flex;
@@ -134,10 +119,7 @@
       font-weight: 500;
     }
     .nav-btn:hover { background: var(--bg-hover); color: var(--text); }
-    .nav-btn.active {
-      background: rgba(99, 102, 241, 0.14);
-      color: #818cf8;
-    }
+    .nav-btn.active { background: rgba(99, 102, 241, 0.14); color: #818cf8; }
     html.light .nav-btn.active { color: #4f46e5; }
     .nav-left { display: flex; align-items: center; gap: 9px; }
     .badge {
@@ -165,13 +147,7 @@
       gap: 6px;
       padding: 4px 6px;
     }
-    .storage-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--success);
-      flex-shrink: 0;
-    }
+    .storage-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); flex-shrink: 0; }
     .footer-actions { display: flex; gap: 6px; }
     .icon-btn {
       flex: 1;
@@ -184,13 +160,7 @@
     }
     .icon-btn:hover { background: var(--bg-hover); color: var(--text); }
 
-    .main {
-      padding: 28px 32px 60px;
-      max-width: 1080px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
+    .main { padding: 28px 32px 64px; max-width: 1100px; width: 100%; margin: 0 auto; }
     .view { display: none; }
     .view.active { display: block; animation: fadeIn 0.18s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -201,23 +171,23 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
     .page-title { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
     .page-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
 
-    /* Cards & Controls */
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px;
     }
+
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       padding: 8px 14px;
       border-radius: var(--radius-sm);
       font-size: 13px;
@@ -227,14 +197,12 @@
       color: var(--text);
     }
     .btn:hover { background: var(--bg-hover); }
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
     .btn-danger { color: var(--danger); }
     .btn-danger:hover { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); }
+    .btn-warn { color: var(--warning); }
+    .btn-warn:hover { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
 
     .input, .select, .textarea {
@@ -257,14 +225,8 @@
       margin-bottom: 6px;
     }
 
-    /* Focus Mode */
-    .focus-shell {
-      max-width: 680px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
+    /* Focus */
+    .focus-shell { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
     .mode-tabs {
       display: inline-flex;
       background: var(--bg);
@@ -273,15 +235,8 @@
       border-radius: 12px;
       gap: 4px;
     }
-    .mode-tab {
-      padding: 6px 14px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 550;
-      color: var(--text-muted);
-    }
+    .mode-tab { padding: 6px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 550; color: var(--text-muted); }
     .mode-tab.active { background: var(--bg-card); color: var(--text); border: 1px solid var(--border); }
-
     .timer-display {
       font-size: clamp(56px, 11vw, 84px);
       font-weight: 700;
@@ -291,24 +246,9 @@
       margin: 18px 0 8px;
       line-height: 1;
     }
-    .timer-meta {
-      text-align: center;
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-bottom: 18px;
-    }
-    .timer-controls {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .selector-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 18px;
-    }
+    .timer-meta { text-align: center; font-size: 12.5px; color: var(--text-muted); margin-bottom: 18px; }
+    .timer-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .selector-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
     .preset-bar {
       display: flex;
       flex-wrap: wrap;
@@ -330,23 +270,15 @@
     .chip:hover { color: var(--text); border-color: var(--accent); }
     .chip.active { background: rgba(99, 102, 241, 0.14); border-color: var(--accent); color: var(--text); }
 
-    .dump-bar {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .dump-bar { display: flex; flex-direction: column; gap: 10px; }
     .dump-row { display: flex; gap: 8px; }
     .tag-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
     /* Tasks */
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .filter-bar .input { flex: 1; min-width: 180px; }
-    .filter-bar .select { width: auto; min-width: 130px; }
+    .filter-bar .select { width: auto; min-width: 135px; }
+    .status-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .task-list { display: flex; flex-direction: column; gap: 10px; }
     .task-item {
       display: flex;
@@ -357,24 +289,11 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
     }
-    .task-item.done { opacity: 0.6; }
+    .task-item.done { opacity: 0.65; }
     .task-item.done .task-title { text-decoration: line-through; }
-    .task-item.overdue {
-      border-left: 3px solid var(--danger);
-      background: rgba(239, 68, 68, 0.06);
-    }
-    .pill-overdue {
-      background: rgba(239, 68, 68, 0.16);
-      color: #f87171;
-    }
-    html.light .pill-overdue { color: #dc2626; }
-    .task-check {
-      width: 19px;
-      height: 19px;
-      margin-top: 2px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
+    .task-item.missed { border-left: 3px solid var(--warning); opacity: 0.78; }
+    .task-item.overdue { border-left: 3px solid var(--danger); background: rgba(239, 68, 68, 0.06); }
+    .task-check { width: 19px; height: 19px; margin-top: 2px; accent-color: var(--accent); cursor: pointer; }
     .task-body { flex: 1; min-width: 0; }
     .task-title { font-size: 14.5px; font-weight: 600; }
     .task-desc { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
@@ -390,8 +309,21 @@
       background: var(--bg-hover);
       color: var(--text-muted);
     }
+    .pill-overdue { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+    .pill-missed { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    html.light .pill-overdue { color: #dc2626; }
+    html.light .pill-missed { color: #b45309; }
     .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-    .task-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .task-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .note-banner {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      margin-bottom: 14px;
+    }
 
     /* Vault */
     .sub-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
@@ -408,7 +340,7 @@
       flex-wrap: wrap;
     }
 
-    /* History & Stats */
+    /* History */
     .track-seg {
       display: flex;
       flex-wrap: wrap;
@@ -428,18 +360,8 @@
     }
     .kpi-val { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; }
     .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
-    .charts-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 5px;
-      margin-top: 10px;
-    }
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 10px; }
     .cal-head { text-align: center; font-size: 11px; color: var(--text-muted); padding: 4px 0; }
     .cal-cell {
       aspect-ratio: 1;
@@ -501,15 +423,9 @@
     }
     .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .swatch-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    .swatch {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-    }
+    .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; }
     .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
 
-    /* Toast */
     .toast-wrap {
       position: fixed;
       bottom: 18px;
@@ -530,21 +446,14 @@
       box-shadow: var(--shadow);
       animation: fadeIn 0.16s ease;
     }
-
     .empty { text-align: center; padding: 28px 16px; color: var(--text-muted); font-size: 13px; }
 
-    /* Mobile */
     @media (max-width: 820px) {
       .app { grid-template-columns: 1fr; }
-      .sidebar {
-        position: static;
-        height: auto;
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-      }
+      .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
       .nav { flex-direction: row; flex-wrap: wrap; }
       .nav-btn { width: auto; flex: 1; min-width: 110px; justify-content: center; }
-      .main { padding: 18px 14px 60px; }
+      .main { padding: 18px 14px 64px; }
       .selector-grid, .charts-grid, .form-grid-2 { grid-template-columns: 1fr; }
     }
   </style>
@@ -559,8 +468,8 @@
 
       <button class="profile-pill" id="open-profiles-btn" type="button">
         <div style="min-width:0">
-          <div class="profile-name" id="sidebar-profile-name">Default</div>
-          <div class="profile-sub">Switch or backup</div>
+          <div class="profile-name" id="sidebar-profile-name">Personal</div>
+          <div class="profile-sub">Switch, PIN or backup</div>
         </div>
         <span style="color:var(--text-muted);font-size:12px;">&#9662;</span>
       </button>
@@ -584,7 +493,7 @@
 
       <div class="sidebar-footer">
         <div class="storage-badge">
-          <span class="storage-dot" id="storage-dot"></span>
+          <span class="storage-dot"></span>
           <span id="storage-label">Stored locally on this device</span>
         </div>
         <div class="footer-actions">
@@ -635,7 +544,6 @@
             <div class="preset-bar" id="focus-preset-bar"></div>
           </div>
 
-          <!-- Thought Dump -->
           <div class="card dump-bar">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <span class="label" style="margin:0;">Quick Thought Dump</span>
@@ -660,7 +568,7 @@
         <div class="page-header">
           <div>
             <h1 class="page-title">Tasks</h1>
-            <p class="page-sub">Organize work by track, priority, and estimated Pomodoros.</p>
+            <p class="page-sub">Track execution with honest missed &amp; archived history.</p>
           </div>
           <div style="display:flex;gap:8px;">
             <button class="btn" id="tasks-manage-tracks-btn" type="button">Manage Tracks</button>
@@ -668,15 +576,21 @@
           </div>
         </div>
 
+        <div class="note-banner">
+          Clearing a completed or missed task <strong>archives</strong> it out of your Tasks view while keeping it permanently counted in <strong>History &amp; Stats</strong>. Use the <strong>Archived</strong> tab to restore or permanently delete typos.
+        </div>
+
+        <div class="status-tabs" id="task-status-tabs">
+          <button class="chip active" data-status="active" type="button">All Active</button>
+          <button class="chip" data-status="overdue" type="button">Overdue</button>
+          <button class="chip" data-status="completed" type="button">Completed</button>
+          <button class="chip" data-status="missed" type="button">Missed</button>
+          <button class="chip" data-status="archived" type="button">Archived</button>
+        </div>
+
         <div class="filter-bar">
           <input class="input" id="task-search" type="text" placeholder="Search tasks..." />
           <select class="select" id="task-filter-track"></select>
-          <select class="select" id="task-filter-status">
-            <option value="all">All Status</option>
-            <option value="active">Active</option>
-            <option value="completed">Completed</option>
-            <option value="overdue">Overdue</option>
-          </select>
           <select class="select" id="task-filter-priority">
             <option value="all">All Priority</option>
             <option value="urgent">Urgent</option>
@@ -685,9 +599,9 @@
             <option value="low">Low</option>
           </select>
           <select class="select" id="task-sort">
-            <option value="order">Manual Order</option>
-            <option value="priority">Priority</option>
             <option value="due">Due Date</option>
+            <option value="priority">Priority</option>
+            <option value="created">Newest</option>
           </select>
         </div>
 
@@ -701,9 +615,7 @@
             <h1 class="page-title">Vault (Thoughts)</h1>
             <p class="page-sub">Captured distractions stay read-shielded during active focus sessions.</p>
           </div>
-          <div style="display:flex;gap:8px;">
-            <button class="btn" id="vault-unlock-all-btn" type="button">Unlock Ready</button>
-          </div>
+          <button class="btn" id="vault-unlock-all-btn" type="button">Unlock Ready</button>
         </div>
 
         <div class="sub-tabs">
@@ -720,7 +632,7 @@
         <div class="page-header">
           <div>
             <h1 class="page-title">History &amp; Stats</h1>
-            <p class="page-sub">Filter by track so every streak, rate, and chart reflects the exact work you care about.</p>
+            <p class="page-sub">Strictly scoped by track—archived tasks remain counted in your completion rate.</p>
           </div>
           <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-muted);">
             <span>Streak min:</span>
@@ -738,9 +650,14 @@
             <div class="kpi-sub" id="kpi-ranges">7d: 0m · 30d: 0m · All: 0m</div>
           </div>
           <div class="card">
-            <div class="label">Completion Rate</div>
+            <div class="label">Session Completion</div>
             <div class="kpi-val" id="kpi-rate">0%</div>
             <div class="kpi-sub" id="kpi-avg">Avg session: 0m</div>
+          </div>
+          <div class="card">
+            <div class="label">Tasks (On-Time / Done)</div>
+            <div class="kpi-val" id="kpi-task-rate">—</div>
+            <div class="kpi-sub" id="kpi-task-sub">0/0 due or missed</div>
           </div>
           <div class="card">
             <div class="label">Current Streak</div>
@@ -752,11 +669,6 @@
             <div class="kpi-val" id="kpi-thoughts">0</div>
             <div class="kpi-sub" id="kpi-converted">0 converted to tasks</div>
           </div>
-          <div class="card">
-            <div class="label">Tasks (On-Time / Done)</div>
-            <div class="kpi-val" id="kpi-task-rate">0%</div>
-            <div class="kpi-sub" id="kpi-task-sub">0/0 due tasks done</div>
-          </div>
         </div>
 
         <div class="card" style="margin-bottom:18px;">
@@ -766,6 +678,7 @@
               <span class="pill" id="exec-due-today">Due Today: 0</span>
               <span class="pill" id="exec-on-time">On Time: 0</span>
               <span class="pill" id="exec-late">Late: 0</span>
+              <span class="pill pill-missed" id="exec-missed">Missed: 0</span>
               <span class="pill pill-overdue" id="exec-overdue">Overdue: 0</span>
             </div>
           </div>
@@ -781,6 +694,11 @@
             <div class="label">Time-of-Day Consistency</div>
             <div id="chart-tod" style="margin-top:10px;"></div>
           </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="label">Focus by Track</div>
+          <div id="chart-by-track" style="display:flex;flex-direction:column;gap:10px;margin-top:8px;"></div>
         </div>
 
         <div class="charts-grid">
@@ -820,7 +738,7 @@
     </main>
   </div>
 
-  <!-- MODAL: PROFILES & DATA SAFETY -->
+  <!-- MODAL: PROFILES -->
   <div class="modal-backdrop" id="modal-profiles">
     <div class="modal">
       <div class="modal-head">
@@ -897,7 +815,6 @@
         </div>
       </div>
       <button class="btn btn-primary" id="preset-apply-btn" type="button">Apply to Timer</button>
-
       <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:10px;">
         <div class="label" style="margin:0;">Saved Presets</div>
         <div id="presets-crud-list" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -966,17 +883,34 @@
     </div>
   </div>
 
+  <!-- MODAL: BREAK SEAL -->
+  <div class="modal-backdrop" id="modal-break-seal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title">Break Seal (Emergency Unlock)</h2>
+        <button class="btn btn-sm" data-close="modal-break-seal" type="button">&#10005;</button>
+      </div>
+      <p style="font-size:13px;color:var(--text-muted);">
+        This thought is locked while your focus session is running. Type <strong>CONFIRM</strong> below to break the seal early.
+      </p>
+      <input class="input" id="break-seal-input" type="text" placeholder="Type CONFIRM" />
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" data-close="modal-break-seal" type="button">Keep Locked</button>
+        <button class="btn btn-danger" id="break-seal-confirm-btn" type="button">Unlock Now</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-wrap" id="toast-wrap"></div>
 
   <script>
     (function () {
       "use strict";
 
-      /* -------------------- UTILITIES -------------------- */
       var COLORS = ["#3b82f6", "#a855f7", "#10b981", "#f59e0b", "#ef4444", "#06b6d4", "#6366f1", "#64748b"];
       var STORES = ["profiles", "tracks", "presets", "tasks", "sessions", "thoughts"];
       var DB_NAME = "lockbox_focus_db";
-      var DB_VERSION = 3;
+      var DB_VERSION = 4;
       var LS_PREFIX = "lockbox_fb_";
 
       function uid() {
@@ -1007,105 +941,72 @@
         return node;
       }
 
-      function clearEl(node) {
-        while (node.firstChild) node.removeChild(node.firstChild);
-      }
+      function clearEl(node) { while (node.firstChild) node.removeChild(node.firstChild); }
 
       function dateKey(ts) {
         var d = new Date(ts);
-        var y = d.getFullYear();
-        var m = String(d.getMonth() + 1).padStart(2, "0");
-        var day = String(d.getDate()).padStart(2, "0");
-        return y + "-" + m + "-" + day;
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
       }
 
       function formatTime(sec) {
         sec = Math.max(0, Math.round(sec));
-        var m = Math.floor(sec / 60);
-        var s = sec % 60;
-        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+        return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
       }
 
       function toast(msg) {
         var wrap = document.getElementById("toast-wrap");
         var t = el("div", { className: "toast", text: msg });
         wrap.appendChild(t);
-        setTimeout(function () {
-          if (t.parentNode) t.parentNode.removeChild(t);
-        }, 2800);
+        setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2800);
       }
 
-      /* -------------------- STORAGE (IDB v3 + localStorage fallback) -------------------- */
+      function taskStatus(t) {
+        if (t.status) return t.status;
+        return t.completed ? "completed" : "active";
+      }
+
+      /* -------------------- STORAGE (IDB v4 + localStorage fallback) -------------------- */
       var db = null;
       var useFallback = false;
 
       function initStorage() {
         return new Promise(function (resolve) {
           try {
-            if (!window.indexedDB) {
-              useFallback = true;
-              return resolve();
-            }
+            if (!window.indexedDB) { useFallback = true; return resolve(); }
             var req = indexedDB.open(DB_NAME, DB_VERSION);
             req.onupgradeneeded = function (e) {
               var idb = e.target.result;
               STORES.forEach(function (name) {
                 if (!idb.objectStoreNames.contains(name)) {
                   var store = idb.createObjectStore(name, { keyPath: "id" });
-                  if (name !== "profiles") {
-                    store.createIndex("profile_id", "profile_id", { unique: false });
-                  }
+                  if (name !== "profiles") store.createIndex("profile_id", "profile_id", { unique: false });
                 }
               });
             };
-            req.onsuccess = function (e) {
-              db = e.target.result;
-              db.onversionchange = function () { db.close(); };
-              resolve();
-            };
-            req.onerror = function () {
-              useFallback = true;
-              resolve();
-            };
-            req.onblocked = function () {
-              useFallback = true;
-              resolve();
-            };
-          } catch (err) {
-            useFallback = true;
-            resolve();
-          }
+            req.onsuccess = function (e) { db = e.target.result; resolve(); };
+            req.onerror = function () { useFallback = true; resolve(); };
+            req.onblocked = function () { useFallback = true; resolve(); };
+          } catch (err) { useFallback = true; resolve(); }
         });
       }
 
       function fbRead(store) {
-        try {
-          var raw = localStorage.getItem(LS_PREFIX + store);
-          return raw ? JSON.parse(raw) : [];
-        } catch (e) {
-          return [];
-        }
+        try { var r = localStorage.getItem(LS_PREFIX + store); return r ? JSON.parse(r) : []; }
+        catch (e) { return []; }
       }
-
       function fbWrite(store, arr) {
-        try {
-          localStorage.setItem(LS_PREFIX + store, JSON.stringify(arr));
-        } catch (e) {
-          toast("Storage quota reached.");
-        }
+        try { localStorage.setItem(LS_PREFIX + store, JSON.stringify(arr)); }
+        catch (e) { toast("Storage quota reached."); }
       }
 
       function dbGetAll(store) {
         if (useFallback || !db) return Promise.resolve(fbRead(store));
         return new Promise(function (resolve) {
           try {
-            var tx = db.transaction(store, "readonly");
-            var req = tx.objectStore(store).getAll();
+            var req = db.transaction(store, "readonly").objectStore(store).getAll();
             req.onsuccess = function () { resolve(req.result || []); };
             req.onerror = function () { resolve(fbRead(store)); };
-          } catch (e) {
-            resolve(fbRead(store));
-          }
+          } catch (e) { resolve(fbRead(store)); }
         });
       }
 
@@ -1129,9 +1030,7 @@
             tx.objectStore(store).put(item);
             tx.oncomplete = function () { resolve(item); };
             tx.onerror = function () { resolve(item); };
-          } catch (e) {
-            resolve(item);
-          }
+          } catch (e) { resolve(item); }
         });
       }
 
@@ -1146,13 +1045,11 @@
             tx.objectStore(store).delete(id);
             tx.oncomplete = function () { resolve(); };
             tx.onerror = function () { resolve(); };
-          } catch (e) {
-            resolve();
-          }
+          } catch (e) { resolve(); }
         });
       }
 
-      /* -------------------- WEB AUDIO CHIME -------------------- */
+      /* -------------------- WEB AUDIO -------------------- */
       function playChime() {
         if (!state.soundOn) return;
         try {
@@ -1173,13 +1070,14 @@
             osc.start(now + i * 0.14);
             osc.stop(now + i * 0.14 + 1.0);
           });
-        } catch (e) { /* ignore audio errors */ }
+        } catch (e) {}
       }
 
       /* -------------------- STATE -------------------- */
       var state = {
         view: "focus",
         vaultTab: "locked",
+        taskStatusFilter: "active",
         soundOn: localStorage.getItem("lockbox_sound") !== "off",
         theme: localStorage.getItem("lockbox_theme") || "dark",
         profiles: [],
@@ -1197,6 +1095,7 @@
         dumpTags: {},
         trackFormColor: COLORS[0],
         taskFormColor: COLORS[0],
+        pendingBreakSealId: null,
         timer: {
           mode: "focus",
           focus: 25,
@@ -1214,29 +1113,21 @@
         }
       };
 
-      /* -------------------- SEED HELPERS -------------------- */
+      /* -------------------- DEFAULTS & LOAD -------------------- */
       function seedProfileDefaults(profileId) {
         return Promise.all([
           dbGetByProfile("tracks", profileId),
           dbGetByProfile("presets", profileId)
         ]).then(function (res) {
-          var tracks = res[0];
-          var presets = res[1];
           var ops = [];
-          if (tracks.length === 0) {
-            tracks = [
-              { id: uid(), profile_id: profileId, name: "Studying", color: "#3b82f6", created_at: Date.now() },
-              { id: uid(), profile_id: profileId, name: "Creative Writing", color: "#a855f7", created_at: Date.now() }
-            ];
-            tracks.forEach(function (t) { ops.push(dbPut("tracks", t)); });
+          if (res[0].length === 0) {
+            ops.push(dbPut("tracks", { id: uid(), profile_id: profileId, name: "Studying", color: "#3b82f6", created_at: Date.now() }));
+            ops.push(dbPut("tracks", { id: uid(), profile_id: profileId, name: "Creative Writing", color: "#a855f7", created_at: Date.now() }));
           }
-          if (presets.length === 0) {
-            presets = [
-              { id: uid(), profile_id: profileId, name: "Study (25/5)", focus: 25, short_break: 5, long_break: 15, cycles: 4, created_at: Date.now() },
-              { id: uid(), profile_id: profileId, name: "Deep Study (50/10)", focus: 50, short_break: 10, long_break: 20, cycles: 4, created_at: Date.now() },
-              { id: uid(), profile_id: profileId, name: "Creative Writing (45/15)", focus: 45, short_break: 15, long_break: 20, cycles: 3, created_at: Date.now() }
-            ];
-            presets.forEach(function (p) { ops.push(dbPut("presets", p)); });
+          if (res[1].length === 0) {
+            ops.push(dbPut("presets", { id: uid(), profile_id: profileId, name: "Study (25/5)", focus: 25, short_break: 5, long_break: 15, cycles: 4, created_at: Date.now() }));
+            ops.push(dbPut("presets", { id: uid(), profile_id: profileId, name: "Deep Study (50/10)", focus: 50, short_break: 10, long_break: 20, cycles: 4, created_at: Date.now() }));
+            ops.push(dbPut("presets", { id: uid(), profile_id: profileId, name: "Creative Writing (45/15)", focus: 45, short_break: 15, long_break: 20, cycles: 3, created_at: Date.now() }));
           }
           return Promise.all(ops);
         });
@@ -1255,7 +1146,7 @@
         }).then(function (res) {
           state.tracks = res[0];
           state.presets = res[1];
-          state.tasks = res[2].sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+          state.tasks = res[2];
           state.sessions = res[3].sort(function (a, b) { return b.started_at - a.started_at; });
           state.thoughts = res[4].sort(function (a, b) { return b.created_at - a.created_at; });
           if (state.historyTrackFilter !== "all" && !state.tracks.some(function (t) { return t.id === state.historyTrackFilter; })) {
@@ -1266,6 +1157,10 @@
       }
 
       /* -------------------- TIMER -------------------- */
+      function stopInterval() {
+        if (state.timer.intervalId) { clearInterval(state.timer.intervalId); state.timer.intervalId = null; }
+      }
+
       function setTimerMode(mode) {
         stopInterval();
         state.timer.running = false;
@@ -1278,18 +1173,9 @@
         renderTimer();
       }
 
-      function stopInterval() {
-        if (state.timer.intervalId) {
-          clearInterval(state.timer.intervalId);
-          state.timer.intervalId = null;
-        }
-      }
-
       function logSession(status) {
         if (!state.timer.startedAt) return Promise.resolve();
-        var actual = status === "completed"
-          ? state.timer.plannedSec
-          : Math.max(1, Math.round(state.timer.plannedSec - state.timer.remainingSec));
+        var actual = status === "completed" ? state.timer.plannedSec : Math.max(1, Math.round(state.timer.plannedSec - state.timer.remainingSec));
         var task = state.tasks.find(function (t) { return t.id === state.linkedTaskId; });
         var trackId = (task && task.track_id) ? task.track_id : (state.selectedTrackId || null);
         var session = {
@@ -1316,11 +1202,7 @@
       function unlockSessionThoughts() {
         var ops = [];
         state.thoughts.forEach(function (th) {
-          if (th.state === "locked") {
-            th.state = "review";
-            th.unlocked_at = Date.now();
-            ops.push(dbPut("thoughts", th));
-          }
+          if (th.state === "locked") { th.state = "review"; th.unlocked_at = Date.now(); ops.push(dbPut("thoughts", th)); }
         });
         return Promise.all(ops);
       }
@@ -1336,14 +1218,9 @@
           logSession("completed").then(function () {
             if (finishedMode === "focus") {
               return unlockSessionThoughts().then(function () {
-                toast("Focus complete! Thoughts unlocked for review.");
-                if (state.timer.currentCycle >= state.timer.cycles) {
-                  state.timer.currentCycle = 1;
-                  setTimerMode("long_break");
-                } else {
-                  state.timer.currentCycle += 1;
-                  setTimerMode("short_break");
-                }
+                toast("Focus complete! Thoughts unlocked.");
+                if (state.timer.currentCycle >= state.timer.cycles) { state.timer.currentCycle = 1; setTimerMode("long_break"); }
+                else { state.timer.currentCycle += 1; setTimerMode("short_break"); }
               });
             } else {
               toast("Break finished. Ready to focus.");
@@ -1357,15 +1234,9 @@
       }
 
       function toggleStartPause() {
-        if (state.timer.running) {
-          state.timer.running = false;
-          stopInterval();
-          renderTimer();
-        } else {
-          if (!state.timer.startedAt) {
-            state.timer.startedAt = Date.now();
-            state.timer.sessionId = uid();
-          }
+        if (state.timer.running) { state.timer.running = false; stopInterval(); renderTimer(); }
+        else {
+          if (!state.timer.startedAt) { state.timer.startedAt = Date.now(); state.timer.sessionId = uid(); }
           state.timer.running = true;
           state.timer.endTs = Date.now() + state.timer.remainingSec * 1000;
           state.timer.intervalId = setInterval(onTimerTick, 250);
@@ -1378,50 +1249,35 @@
         stopInterval();
         state.timer.running = false;
         if (hadProgress) {
-          logSession("partial").then(function () {
-            toast("Partial session logged.");
-            setTimerMode(state.timer.mode);
-            renderAll();
-          });
+          logSession("partial").then(function () { toast("Partial session logged."); setTimerMode(state.timer.mode); renderAll(); });
         } else {
           setTimerMode(state.timer.mode);
         }
       }
 
       /* -------------------- RENDERING -------------------- */
-      function getTrack(id) {
-        return state.tracks.find(function (t) { return t.id === id; }) || null;
-      }
+      function getTrack(id) { return state.tracks.find(function (t) { return t.id === id; }) || null; }
 
       function renderTimer() {
         var txt = formatTime(state.timer.remainingSec);
         document.getElementById("timer-display").textContent = txt;
         document.title = state.timer.running ? (txt + " · Lockbox Focus") : "Lockbox Focus";
-
-        var meta = "Cycle " + state.timer.currentCycle + " of " + state.timer.cycles + " · " +
+        document.getElementById("timer-meta").textContent = "Cycle " + state.timer.currentCycle + " of " + state.timer.cycles + " · " +
           (state.timer.running ? "Running" : (state.timer.startedAt ? "Paused" : "Ready"));
-        document.getElementById("timer-meta").textContent = meta;
-
-        var startBtn = document.getElementById("timer-start-btn");
-        startBtn.textContent = state.timer.running ? "Pause" : (state.timer.startedAt ? "Resume" : "Start");
-
+        document.getElementById("timer-start-btn").textContent = state.timer.running ? "Pause" : (state.timer.startedAt ? "Resume" : "Start");
         document.getElementById("timer-skip-btn").style.display = state.timer.mode === "focus" ? "none" : "inline-flex";
-
         document.querySelectorAll(".mode-tab").forEach(function (tab) {
           tab.classList.toggle("active", tab.getAttribute("data-mode") === state.timer.mode);
         });
       }
 
       function renderSelects() {
-        var trackSelects = ["focus-track-select", "task-form-track"];
-        trackSelects.forEach(function (id) {
+        ["focus-track-select", "task-form-track"].forEach(function (id) {
           var sel = document.getElementById(id);
           var prev = sel.value;
           clearEl(sel);
           sel.appendChild(el("option", { value: "", text: "No track" }));
-          state.tracks.forEach(function (t) {
-            sel.appendChild(el("option", { value: t.id, text: t.name }));
-          });
+          state.tracks.forEach(function (t) { sel.appendChild(el("option", { value: t.id, text: t.name })); });
           sel.value = id === "focus-track-select" ? state.selectedTrackId : prev;
         });
 
@@ -1429,15 +1285,13 @@
         var prevF = tf.value || "all";
         clearEl(tf);
         tf.appendChild(el("option", { value: "all", text: "All Tracks" }));
-        state.tracks.forEach(function (t) {
-          tf.appendChild(el("option", { value: t.id, text: t.name }));
-        });
+        state.tracks.forEach(function (t) { tf.appendChild(el("option", { value: t.id, text: t.name })); });
         tf.value = prevF;
 
         var ts = document.getElementById("focus-task-select");
         clearEl(ts);
         ts.appendChild(el("option", { value: "", text: "No task linked (free focus)" }));
-        state.tasks.filter(function (t) { return !t.completed; }).forEach(function (t) {
+        state.tasks.filter(function (t) { return !t.archived && taskStatus(t) === "active"; }).forEach(function (t) {
           ts.appendChild(el("option", { value: t.id, text: t.title }));
         });
         ts.value = state.linkedTaskId;
@@ -1447,7 +1301,7 @@
         var bar = document.getElementById("focus-preset-bar");
         clearEl(bar);
         state.presets.forEach(function (p) {
-          var b = el("button", {
+          bar.appendChild(el("button", {
             className: "chip",
             type: "button",
             text: p.name,
@@ -1459,119 +1313,177 @@
               setTimerMode("focus");
               toast("Applied preset: " + p.name);
             }
-          });
-          bar.appendChild(b);
+          }));
         });
       }
 
       function renderTasks() {
+        document.querySelectorAll("#task-status-tabs .chip").forEach(function (c) {
+          c.classList.toggle("active", c.getAttribute("data-status") === state.taskStatusFilter);
+        });
+
         var q = document.getElementById("task-search").value.toLowerCase();
         var trFilter = document.getElementById("task-filter-track").value;
-        var stFilter = document.getElementById("task-filter-status").value;
         var prFilter = document.getElementById("task-filter-priority").value;
         var sortBy = document.getElementById("task-sort").value;
         var today = dateKey(Date.now());
-
         var pWeight = { urgent: 4, high: 3, medium: 2, low: 1 };
+
         var list = state.tasks.filter(function (t) {
-          var isOverdue = !t.completed && t.due_date && t.due_date < today;
+          var st = taskStatus(t);
+          var isArch = !!t.archived;
+          var isOverdue = !isArch && st === "active" && t.due_date && t.due_date < today;
+          if (state.taskStatusFilter === "archived") { if (!isArch) return false; }
+          else {
+            if (isArch) return false;
+            if (state.taskStatusFilter === "active" && st !== "active") return false;
+            if (state.taskStatusFilter === "overdue" && !isOverdue) return false;
+            if (state.taskStatusFilter === "completed" && st !== "completed") return false;
+            if (state.taskStatusFilter === "missed" && st !== "missed") return false;
+          }
           if (trFilter !== "all" && t.track_id !== trFilter) return false;
-          if (stFilter === "active" && t.completed) return false;
-          if (stFilter === "completed" && !t.completed) return false;
-          if (stFilter === "overdue" && !isOverdue) return false;
           if (prFilter !== "all" && t.priority !== prFilter) return false;
           if (q && (t.title || "").toLowerCase().indexOf(q) === -1 && (t.description || "").toLowerCase().indexOf(q) === -1) return false;
           return true;
         });
 
-        if (sortBy === "priority") {
-          list.sort(function (a, b) { return (pWeight[b.priority] || 0) - (pWeight[a.priority] || 0); });
-        } else if (sortBy === "due") {
-          list.sort(function (a, b) { return (a.due_date || "9999").localeCompare(b.due_date || "9999"); });
-        }
+        if (sortBy === "priority") list.sort(function (a, b) { return (pWeight[b.priority] || 0) - (pWeight[a.priority] || 0); });
+        else if (sortBy === "due") list.sort(function (a, b) { return (a.due_date || "9999").localeCompare(b.due_date || "9999"); });
+        else list.sort(function (a, b) { return (b.created_at || 0) - (a.created_at || 0); });
 
         var container = document.getElementById("task-list");
         clearEl(container);
         if (list.length === 0) {
-          container.appendChild(el("div", { className: "card empty", text: "No tasks match your filters. Create one above." }));
+          container.appendChild(el("div", { className: "card empty", text: "No tasks in this view." }));
           return;
         }
 
         list.forEach(function (t) {
+          var st = taskStatus(t);
           var tr = getTrack(t.track_id);
-          var isOverdue = !t.completed && t.due_date && t.due_date < today;
+          var isOverdue = !t.archived && st === "active" && t.due_date && t.due_date < today;
+
           var check = el("input", {
             className: "task-check",
             type: "checkbox",
             onChange: function () {
+              t.status = check.checked ? "completed" : "active";
               t.completed = check.checked;
-              t.completed_at = t.completed ? Date.now() : null;
+              t.completed_at = check.checked ? Date.now() : null;
+              if (check.checked) t.missed_at = null;
               dbPut("tasks", t).then(renderAll);
             }
           });
-          check.checked = !!t.completed;
+          check.checked = st === "completed";
+          check.disabled = !!t.archived;
 
           var meta = el("div", { className: "task-meta" });
-          if (isOverdue) {
-            meta.appendChild(el("span", { className: "pill pill-overdue", text: "Overdue" }));
-          }
-          if (tr) {
-            meta.appendChild(el("span", { className: "pill" }, [
-              el("span", { className: "dot", style: "background:" + tr.color }),
-              tr.name
-            ]));
-          }
+          if (isOverdue) meta.appendChild(el("span", { className: "pill pill-overdue", text: "Overdue" }));
+          if (st === "missed") meta.appendChild(el("span", { className: "pill pill-missed", text: "Missed" }));
+          if (t.archived) meta.appendChild(el("span", { className: "pill", text: "Archived (kept in stats)" }));
+          if (tr) meta.appendChild(el("span", { className: "pill" }, [el("span", { className: "dot", style: "background:" + tr.color }), tr.name]));
           meta.appendChild(el("span", { className: "pill", text: (t.priority || "medium").toUpperCase() }));
           meta.appendChild(el("span", { className: "pill", text: (t.completed_pomodoros || 0) + "/" + (t.estimated_pomodoros || 1) + " pomos" }));
           if (t.due_date) meta.appendChild(el("span", { className: "pill", text: "Due " + t.due_date }));
-          (t.tags || []).forEach(function (tg) {
-            meta.appendChild(el("span", { className: "pill", text: "#" + tg }));
-          });
+          (t.tags || []).forEach(function (tg) { meta.appendChild(el("span", { className: "pill", text: "#" + tg })); });
 
-          var actions = el("div", { className: "task-actions" }, [
-            isOverdue ? el("button", {
+          var actions = el("div", { className: "task-actions" });
+          if (t.archived) {
+            actions.appendChild(el("button", {
               className: "btn btn-sm",
               type: "button",
-              text: "Today",
+              text: "Restore",
               onClick: function () {
-                t.due_date = today;
-                dbPut("tasks", t).then(function () {
-                  toast("Rescheduled to today.");
-                  renderAll();
-                });
+                t.archived = false;
+                t.archived_at = null;
+                dbPut("tasks", t).then(function () { toast("Task restored."); renderAll(); });
               }
-            }) : null,
-            el("button", {
-              className: "btn btn-sm btn-primary",
-              type: "button",
-              text: "Focus",
-              onClick: function () {
-                state.linkedTaskId = t.id;
-                if (t.track_id) state.selectedTrackId = t.track_id;
-                switchView("focus");
-                renderSelects();
-              }
-            }),
-            el("button", {
-              className: "btn btn-sm",
-              type: "button",
-              text: "Edit",
-              onClick: function () { openTaskModal(t); }
-            }),
-            el("button", {
+            }));
+            actions.appendChild(el("button", {
               className: "btn btn-sm btn-danger",
               type: "button",
-              text: "Delete",
+              text: "Delete Permanently",
               onClick: function () {
                 dbDelete("tasks", t.id).then(function () {
                   state.tasks = state.tasks.filter(function (x) { return x.id !== t.id; });
+                  toast("Permanently deleted.");
                   renderAll();
                 });
               }
-            })
-          ]);
+            }));
+          } else {
+            if (isOverdue) {
+              actions.appendChild(el("button", {
+                className: "btn btn-sm",
+                type: "button",
+                text: "Today",
+                onClick: function () {
+                  t.due_date = today;
+                  dbPut("tasks", t).then(function () { toast("Rescheduled to today."); renderAll(); });
+                }
+              }));
+            }
+            if (st === "active") {
+              actions.appendChild(el("button", {
+                className: "btn btn-sm btn-primary",
+                type: "button",
+                text: "Focus",
+                onClick: function () {
+                  state.linkedTaskId = t.id;
+                  if (t.track_id) state.selectedTrackId = t.track_id;
+                  switchView("focus");
+                  renderSelects();
+                }
+              }));
+              actions.appendChild(el("button", {
+                className: "btn btn-sm btn-warn",
+                type: "button",
+                text: "Missed",
+                onClick: function () {
+                  t.status = "missed";
+                  t.completed = false;
+                  t.missed_at = Date.now();
+                  dbPut("tasks", t).then(function () { toast("Marked missed (counts in stats)."); renderAll(); });
+                }
+              }));
+            } else if (st === "missed") {
+              actions.appendChild(el("button", {
+                className: "btn btn-sm",
+                type: "button",
+                text: "Restore Active",
+                onClick: function () {
+                  t.status = "active";
+                  t.missed_at = null;
+                  dbPut("tasks", t).then(renderAll);
+                }
+              }));
+            }
+            actions.appendChild(el("button", { className: "btn btn-sm", type: "button", text: "Edit", onClick: function () { openTaskModal(t); } }));
+            actions.appendChild(el("button", {
+              className: "btn btn-sm btn-danger",
+              type: "button",
+              text: (st === "completed" || st === "missed") ? "Clear / Archive" : "Delete",
+              onClick: function () {
+                if (st === "completed" || st === "missed") {
+                  t.archived = true;
+                  t.archived_at = Date.now();
+                  dbPut("tasks", t).then(function () {
+                    toast("Cleared from list (kept in History & Stats).");
+                    renderAll();
+                  });
+                } else {
+                  dbDelete("tasks", t.id).then(function () {
+                    state.tasks = state.tasks.filter(function (x) { return x.id !== t.id; });
+                    toast("Task deleted.");
+                    renderAll();
+                  });
+                }
+              }
+            }));
+          }
 
-          var row = el("div", { className: "task-item" + (t.completed ? " done" : "") + (isOverdue ? " overdue" : "") }, [
+          var cls = "task-item" + (st === "completed" ? " done" : "") + (st === "missed" ? " missed" : "") + (isOverdue ? " overdue" : "");
+          container.appendChild(el("div", { className: cls }, [
             check,
             el("div", { className: "task-body" }, [
               el("div", { className: "task-title", text: t.title }),
@@ -1579,8 +1491,7 @@
               meta
             ]),
             actions
-          ]);
-          container.appendChild(row);
+          ]));
         });
       }
 
@@ -1596,7 +1507,6 @@
         var list = state.vaultTab === "locked" ? locked : (state.vaultTab === "review" ? review : archived);
         var container = document.getElementById("vault-list");
         clearEl(container);
-
         if (list.length === 0) {
           container.appendChild(el("div", { className: "card empty", text: "Nothing in this tab yet." }));
           return;
@@ -1606,31 +1516,30 @@
           var meta = el("div", { className: "task-meta", style: "margin-top:4px;" }, [
             el("span", { className: "pill", text: new Date(th.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) })
           ]);
-          (th.tags || []).forEach(function (tg) {
-            meta.appendChild(el("span", { className: "pill", text: "#" + tg }));
-          });
+          (th.tags || []).forEach(function (tg) { meta.appendChild(el("span", { className: "pill", text: "#" + tg })); });
 
           if (state.vaultTab === "locked") {
-            var unlockBtn = el("button", {
-              className: "btn btn-sm",
-              type: "button",
-              text: state.timer.running ? ("Locked · " + formatTime(state.timer.remainingSec)) : "Unlock",
-              onClick: function () {
-                if (state.timer.running) {
-                  toast("Finish your active focus session before unlocking.");
-                  return;
-                }
-                th.state = "review";
-                th.unlocked_at = Date.now();
-                dbPut("thoughts", th).then(renderAll);
-              }
-            });
             container.appendChild(el("div", { className: "thought-card" }, [
               el("div", {}, [
                 el("div", { style: "font-weight:600;font-size:13.5px;", text: "Locked Thought (content shielded)" }),
                 meta
               ]),
-              unlockBtn
+              el("button", {
+                className: "btn btn-sm",
+                type: "button",
+                text: state.timer.running ? ("Break Seal · " + formatTime(state.timer.remainingSec)) : "Unlock",
+                onClick: function () {
+                  if (state.timer.running) {
+                    state.pendingBreakSealId = th.id;
+                    document.getElementById("break-seal-input").value = "";
+                    openModal("modal-break-seal");
+                    return;
+                  }
+                  th.state = "review";
+                  th.unlocked_at = Date.now();
+                  dbPut("thoughts", th).then(renderAll);
+                }
+              })
             ]));
           } else if (state.vaultTab === "review") {
             container.appendChild(el("div", { className: "thought-card" }, [
@@ -1653,10 +1562,11 @@
                       tags: th.tags || [],
                       color: COLORS[0],
                       priority: "medium",
+                      status: "active",
                       completed: false,
+                      archived: false,
                       estimated_pomodoros: 1,
                       completed_pomodoros: 0,
-                      order: state.tasks.length,
                       created_at: Date.now()
                     };
                     th.state = "converted";
@@ -1668,34 +1578,15 @@
                     });
                   }
                 }),
-                el("button", {
-                  className: "btn btn-sm",
-                  type: "button",
-                  text: "Archive",
-                  onClick: function () {
-                    th.state = "archived";
-                    dbPut("thoughts", th).then(renderAll);
-                  }
-                }),
-                el("button", {
-                  className: "btn btn-sm btn-danger",
-                  type: "button",
-                  text: "Discard",
-                  onClick: function () {
-                    dbDelete("thoughts", th.id).then(function () {
-                      state.thoughts = state.thoughts.filter(function (x) { return x.id !== th.id; });
-                      renderAll();
-                    });
-                  }
-                })
+                el("button", { className: "btn btn-sm", type: "button", text: "Archive", onClick: function () { th.state = "archived"; dbPut("thoughts", th).then(renderAll); } }),
+                el("button", { className: "btn btn-sm btn-danger", type: "button", text: "Discard", onClick: function () {
+                  dbDelete("thoughts", th.id).then(function () { state.thoughts = state.thoughts.filter(function (x) { return x.id !== th.id; }); renderAll(); });
+                } })
               ])
             ]));
           } else {
             container.appendChild(el("div", { className: "thought-card" }, [
-              el("div", {}, [
-                el("div", { style: "font-size:13.5px;", text: th.content }),
-                meta
-              ]),
+              el("div", {}, [el("div", { style: "font-size:13.5px;", text: th.content }), meta]),
               el("span", { className: "pill", text: th.state })
             ]));
           }
@@ -1707,22 +1598,14 @@
         if (keys.length === 0) return { current: 0, best: 0 };
         var best = 1, run = 1;
         for (var i = 1; i < keys.length; i++) {
-          var prev = new Date(keys[i - 1] + "T00:00:00");
-          var curr = new Date(keys[i] + "T00:00:00");
-          var diff = Math.round((curr - prev) / 86400000);
-          if (diff === 1) { run += 1; if (run > best) best = run; }
-          else { run = 1; }
+          var diff = Math.round((new Date(keys[i] + "T00:00:00") - new Date(keys[i - 1] + "T00:00:00")) / 86400000);
+          if (diff === 1) { run += 1; if (run > best) best = run; } else run = 1;
         }
-        var today = dateKey(Date.now());
-        var yest = dateKey(Date.now() - 86400000);
         var set = {};
         keys.forEach(function (k) { set[k] = true; });
         var cur = 0;
-        var ptr = set[today] ? Date.now() : (set[yest] ? Date.now() - 86400000 : 0);
-        while (ptr && set[dateKey(ptr)]) {
-          cur += 1;
-          ptr -= 86400000;
-        }
+        var ptr = set[dateKey(Date.now())] ? Date.now() : (set[dateKey(Date.now() - 86400000)] ? Date.now() - 86400000 : 0);
+        while (ptr && set[dateKey(ptr)]) { cur += 1; ptr -= 86400000; }
         return { current: cur, best: best };
       }
 
@@ -1746,7 +1629,6 @@
           rect.setAttribute("rx", "4");
           rect.setAttribute("fill", d.value > 0 ? color : "rgba(139,149,168,0.22)");
           svg.appendChild(rect);
-
           var label = document.createElementNS(svgNS, "text");
           label.setAttribute("x", String(i * bw + bw * 0.5));
           label.setAttribute("y", "122");
@@ -1757,6 +1639,11 @@
           svg.appendChild(label);
         });
         box.appendChild(svg);
+      }
+
+      function hexToRgba(hex, alpha) {
+        var h = hex.replace("#", "");
+        return "rgba(" + parseInt(h.slice(0, 2), 16) + "," + parseInt(h.slice(2, 4), 16) + "," + parseInt(h.slice(4, 6), 16) + "," + alpha + ")";
       }
 
       function renderHistory() {
@@ -1773,36 +1660,22 @@
             className: "chip" + (state.historyTrackFilter === t.id ? " active" : ""),
             type: "button",
             onClick: function () { state.historyTrackFilter = t.id; renderHistory(); }
-          }, [
-            el("span", { className: "dot", style: "display:inline-block;margin-right:5px;background:" + t.color }),
-            t.name
-          ]));
+          }, [el("span", { className: "dot", style: "display:inline-block;margin-right:5px;background:" + t.color }), t.name]));
         });
-        seg.appendChild(el("button", {
-          className: "btn btn-sm",
-          type: "button",
-          style: "margin-left:auto;",
-          text: "Manage Tracks",
-          onClick: openTracksModal
-        }));
+        seg.appendChild(el("button", { className: "btn btn-sm", type: "button", style: "margin-left:auto;", text: "Manage Tracks", onClick: openTracksModal }));
 
         var activeTrack = state.historyTrackFilter === "all" ? null : getTrack(state.historyTrackFilter);
         var accent = activeTrack ? activeTrack.color : "#6366f1";
-
-        var sessions = state.historyTrackFilter === "all"
-          ? state.sessions
-          : state.sessions.filter(function (s) { return s.track_id === state.historyTrackFilter; });
-        var thoughts = state.historyTrackFilter === "all"
-          ? state.thoughts
-          : state.thoughts.filter(function (t) { return t.track_id === state.historyTrackFilter; });
+        var sessions = state.historyTrackFilter === "all" ? state.sessions : state.sessions.filter(function (s) { return s.track_id === state.historyTrackFilter; });
+        var thoughts = state.historyTrackFilter === "all" ? state.thoughts : state.thoughts.filter(function (t) { return t.track_id === state.historyTrackFilter; });
+        var scopedTasks = state.historyTrackFilter === "all" ? state.tasks : state.tasks.filter(function (t) { return t.track_id === state.historyTrackFilter; });
         var focusSessions = sessions.filter(function (s) { return s.mode === "focus"; });
 
         var dailyMins = {};
         var now = Date.now();
         var todayKey = dateKey(now);
         var secToday = 0, sec7 = 0, sec30 = 0, secAll = 0;
-        var hours = [0, 0, 0, 0, 0, 0]; // 4-hour buckets
-
+        var hours = [0, 0, 0, 0, 0, 0];
         focusSessions.forEach(function (s) {
           var k = dateKey(s.started_at);
           dailyMins[k] = (dailyMins[k] || 0) + Math.round(s.actual_seconds / 60);
@@ -1810,121 +1683,106 @@
           if (k === todayKey) secToday += s.actual_seconds;
           if (now - s.started_at <= 7 * 86400000) sec7 += s.actual_seconds;
           if (now - s.started_at <= 30 * 86400000) sec30 += s.actual_seconds;
-          if (s.status === "completed") {
-            var hr = new Date(s.started_at).getHours();
-            hours[Math.floor(hr / 4)] += 1;
-          }
+          if (s.status === "completed") hours[Math.floor(new Date(s.started_at).getHours() / 4)] += 1;
         });
 
-        var completed = focusSessions.filter(function (s) { return s.status === "completed"; }).length;
-        var rate = focusSessions.length ? Math.round((completed / focusSessions.length) * 100) : 0;
-        var avg = focusSessions.length ? Math.round((secAll / focusSessions.length) / 60) : 0;
+        var completedSess = focusSessions.filter(function (s) { return s.status === "completed"; }).length;
+        var sessRate = focusSessions.length ? Math.round((completedSess / focusSessions.length) * 100) : 0;
         var minStreak = (state.activeProfile && state.activeProfile.streak_min_minutes) || 25;
         document.getElementById("streak-min-input").value = minStreak;
         var st = computeStreaks(dailyMins, minStreak);
 
+        // Task metrics INCLUDE archived tasks so cleaning the Tasks view never alters stats
+        var denomTasks = scopedTasks.filter(function (t) {
+          var s = taskStatus(t);
+          return s === "completed" || s === "missed" || (t.due_date && t.due_date <= todayKey);
+        });
+        var doneTasks = denomTasks.filter(function (t) { return taskStatus(t) === "completed"; });
+        var missedTasks = scopedTasks.filter(function (t) { return taskStatus(t) === "missed"; });
+        var doneOnTime = doneTasks.filter(function (t) { return !t.due_date || !t.completed_at || dateKey(t.completed_at) <= t.due_date; });
+        var doneLate = doneTasks.filter(function (t) { return t.due_date && t.completed_at && dateKey(t.completed_at) > t.due_date; });
+        var dueTodayActive = scopedTasks.filter(function (t) { return !t.archived && taskStatus(t) === "active" && t.due_date === todayKey; });
+        var overdueActive = scopedTasks.filter(function (t) { return !t.archived && taskStatus(t) === "active" && t.due_date && t.due_date < todayKey; });
+        var taskRate = denomTasks.length ? Math.round((doneTasks.length / denomTasks.length) * 100) : null;
+
         document.getElementById("kpi-today").textContent = Math.round(secToday / 60) + "m";
         document.getElementById("kpi-ranges").textContent = "7d: " + Math.round(sec7 / 60) + "m · 30d: " + Math.round(sec30 / 60) + "m · All: " + Math.round(secAll / 60) + "m";
-        document.getElementById("kpi-rate").textContent = rate + "%";
-        document.getElementById("kpi-avg").textContent = "Avg session: " + avg + "m";
+        document.getElementById("kpi-rate").textContent = sessRate + "%";
+        document.getElementById("kpi-avg").textContent = "Avg session: " + (focusSessions.length ? Math.round((secAll / focusSessions.length) / 60) : 0) + "m";
+        document.getElementById("kpi-task-rate").textContent = taskRate !== null ? (taskRate + "%") : "—";
+        document.getElementById("kpi-task-sub").textContent = doneTasks.length + "/" + denomTasks.length + " done (" + missedTasks.length + " missed)";
         document.getElementById("kpi-streak").textContent = st.current + "d";
         document.getElementById("kpi-best").textContent = "Best streak: " + st.best + "d";
         document.getElementById("kpi-thoughts").textContent = String(thoughts.length);
         document.getElementById("kpi-converted").textContent = thoughts.filter(function (t) { return t.state === "converted"; }).length + " converted to tasks";
 
-        // Task Execution & Overdue (scoped to selected track)
-        var scopedTasks = state.historyTrackFilter === "all"
-          ? state.tasks
-          : state.tasks.filter(function (t) { return t.track_id === state.historyTrackFilter; });
-        var dueUpToToday = scopedTasks.filter(function (t) { return t.due_date && t.due_date <= todayKey; });
-        var dueToday = scopedTasks.filter(function (t) { return t.due_date === todayKey && !t.completed; });
-        var overdueTasks = scopedTasks.filter(function (t) { return !t.completed && t.due_date && t.due_date < todayKey; });
-        var doneOnTime = dueUpToToday.filter(function (t) {
-          return t.completed && (!t.completed_at || dateKey(t.completed_at) <= t.due_date);
-        });
-        var doneLate = dueUpToToday.filter(function (t) {
-          return t.completed && t.completed_at && dateKey(t.completed_at) > t.due_date;
-        });
-        var doneUpToToday = dueUpToToday.filter(function (t) { return t.completed; });
-        var taskRate = dueUpToToday.length ? Math.round((doneUpToToday.length / dueUpToToday.length) * 100) : 0;
-
-        document.getElementById("kpi-task-rate").textContent = dueUpToToday.length ? (taskRate + "%") : "—";
-        document.getElementById("kpi-task-sub").textContent = doneUpToToday.length + "/" + dueUpToToday.length + " due tasks done";
-        document.getElementById("exec-due-today").textContent = "Due Today: " + dueToday.length;
+        document.getElementById("exec-due-today").textContent = "Due Today: " + dueTodayActive.length;
         document.getElementById("exec-on-time").textContent = "On Time: " + doneOnTime.length;
         document.getElementById("exec-late").textContent = "Late: " + doneLate.length;
-        document.getElementById("exec-overdue").textContent = "Overdue: " + overdueTasks.length;
+        document.getElementById("exec-missed").textContent = "Missed: " + missedTasks.length;
+        document.getElementById("exec-overdue").textContent = "Overdue: " + overdueActive.length;
 
         var ovBox = document.getElementById("exec-overdue-list");
         clearEl(ovBox);
-        if (overdueTasks.length === 0) {
-          ovBox.appendChild(el("div", { style: "font-size:12.5px;color:var(--text-muted);", text: "No overdue tasks in this view." }));
+        if (overdueActive.length === 0) {
+          ovBox.appendChild(el("div", { style: "font-size:12.5px;color:var(--text-muted);", text: "No overdue active tasks in this view." }));
         } else {
-          overdueTasks.forEach(function (t) {
+          overdueActive.forEach(function (t) {
             var tr = getTrack(t.track_id);
             ovBox.appendChild(el("div", { className: "list-row", style: "border-left:3px solid var(--danger);" }, [
               el("div", { style: "display:flex;flex-direction:column;gap:2px;" }, [
                 el("span", { style: "font-weight:600;", text: t.title }),
                 el("span", { style: "font-size:11.5px;color:var(--text-muted);", text: (tr ? tr.name + " · " : "") + "Due " + t.due_date })
               ]),
-              el("div", { style: "display:flex;gap:6px;" }, [
-                el("button", {
-                  className: "btn btn-sm",
-                  type: "button",
-                  text: "Today",
-                  onClick: function () {
-                    t.due_date = todayKey;
-                    dbPut("tasks", t).then(function () {
-                      toast("Rescheduled to today.");
-                      renderAll();
-                    });
-                  }
-                }),
-                el("button", {
-                  className: "btn btn-sm btn-primary",
-                  type: "button",
-                  text: "Mark Done",
-                  onClick: function () {
-                    t.completed = true;
-                    t.completed_at = Date.now();
-                    dbPut("tasks", t).then(function () {
-                      toast("Task completed.");
-                      renderAll();
-                    });
-                  }
-                })
+              el("div", { style: "display:flex;gap:6px;flex-wrap:wrap;" }, [
+                el("button", { className: "btn btn-sm", type: "button", text: "Today", onClick: function () { t.due_date = todayKey; dbPut("tasks", t).then(function () { toast("Rescheduled to today."); renderAll(); }); } }),
+                el("button", { className: "btn btn-sm btn-warn", type: "button", text: "Missed", onClick: function () { t.status = "missed"; t.completed = false; t.missed_at = Date.now(); dbPut("tasks", t).then(function () { toast("Marked missed."); renderAll(); }); } }),
+                el("button", { className: "btn btn-sm btn-primary", type: "button", text: "Done", onClick: function () { t.status = "completed"; t.completed = true; t.completed_at = Date.now(); dbPut("tasks", t).then(function () { toast("Task completed."); renderAll(); }); } })
               ])
             ]));
           });
         }
 
-        // Daily chart (7 days)
+        // Daily bar chart
         var dailyItems = [];
         for (var i = 6; i >= 0; i--) {
           var ts = now - i * 86400000;
-          var dk = dateKey(ts);
-          dailyItems.push({
-            label: new Date(ts).toLocaleDateString(undefined, { weekday: "short" }),
-            value: dailyMins[dk] || 0
-          });
+          dailyItems.push({ label: new Date(ts).toLocaleDateString(undefined, { weekday: "short" }), value: dailyMins[dateKey(ts)] || 0 });
         }
         renderBarChart("chart-daily", dailyItems, accent);
 
         // Time of day chart
         var todLabels = ["0-4", "4-8", "8-12", "12-16", "16-20", "20-24"];
-        renderBarChart("chart-tod", todLabels.map(function (lb, idx) {
-          return { label: lb, value: hours[idx] };
-        }), accent);
+        renderBarChart("chart-tod", todLabels.map(function (lb, idx) { return { label: lb, value: hours[idx] }; }), accent);
+
+        // Focus by Track chart
+        var trackBox = document.getElementById("chart-by-track");
+        clearEl(trackBox);
+        var totals = state.tracks.map(function (tr) {
+          var mins = state.sessions.filter(function (s) { return s.mode === "focus" && s.track_id === tr.id; })
+            .reduce(function (acc, s) { return acc + Math.round(s.actual_seconds / 60); }, 0);
+          return { name: tr.name, color: tr.color, mins: mins };
+        });
+        var maxTr = Math.max.apply(null, totals.map(function (x) { return x.mins; }).concat([1]));
+        totals.forEach(function (x) {
+          var pct = Math.round((x.mins / maxTr) * 100);
+          trackBox.appendChild(el("div", { style: "display:flex;flex-direction:column;gap:4px;" }, [
+            el("div", { style: "display:flex;justify-content:space-between;font-size:12.5px;" }, [
+              el("span", { text: x.name }),
+              el("span", { style: "color:var(--text-muted);", text: x.mins + "m" })
+            ]),
+            el("div", { style: "height:8px;border-radius:999px;background:var(--bg);overflow:hidden;" }, [
+              el("div", { style: "height:100%;width:" + pct + "%;background:" + x.color + ";border-radius:999px;" })
+            ])
+          ]));
+        });
 
         // Calendar
-        var y = state.calDate.getFullYear();
-        var m = state.calDate.getMonth();
+        var y = state.calDate.getFullYear(), m = state.calDate.getMonth();
         document.getElementById("cal-month-label").textContent = state.calDate.toLocaleDateString(undefined, { month: "long", year: "numeric" });
         var grid = document.getElementById("cal-grid");
         clearEl(grid);
-        ["S", "M", "T", "W", "T", "F", "S"].forEach(function (d) {
-          grid.appendChild(el("div", { className: "cal-head", text: d }));
-        });
+        ["S", "M", "T", "W", "T", "F", "S"].forEach(function (d) { grid.appendChild(el("div", { className: "cal-head", text: d })); });
         var firstDay = new Date(y, m, 1).getDay();
         var daysInMonth = new Date(y, m + 1, 0).getDate();
         for (var b = 0; b < firstDay; b++) grid.appendChild(el("div", { className: "cal-cell empty" }));
@@ -1932,71 +1790,49 @@
           (function (dNum) {
             var dk = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(dNum).padStart(2, "0");
             var mins = dailyMins[dk] || 0;
-            var alpha = mins === 0 ? 0 : Math.min(0.75, 0.18 + mins / 120);
-            var cell = el("div", {
+            grid.appendChild(el("div", {
               className: "cal-cell" + (dk === state.selectedDayKey ? " selected" : ""),
-              style: mins > 0 ? ("background:" + hexToRgba(accent, alpha)) : "",
+              style: mins > 0 ? ("background:" + hexToRgba(accent, Math.min(0.75, 0.18 + mins / 120))) : "",
               onClick: function () { state.selectedDayKey = dk; renderHistory(); }
-            }, [
-              el("span", { text: String(dNum) }),
-              mins > 0 ? el("span", { style: "font-size:9px;opacity:0.85;", text: mins + "m" }) : null
-            ]);
-            grid.appendChild(cell);
+            }, [el("span", { text: String(dNum) }), mins > 0 ? el("span", { style: "font-size:9px;opacity:0.85;", text: mins + "m" }) : null]));
           })(day);
         }
 
-        // Day breakdown
         document.getElementById("day-detail-title").textContent = "Sessions on " + state.selectedDayKey;
         var dayBox = document.getElementById("day-detail-list");
         clearEl(dayBox);
-        var daySessions = sessions.filter(function (s) { return dateKey(s.started_at) === state.selectedDayKey; });
-        if (daySessions.length === 0) {
-          dayBox.appendChild(el("div", { className: "empty", text: "No sessions recorded on this day." }));
-        } else {
-          daySessions.forEach(function (s) {
-            var tr = getTrack(s.track_id);
-            dayBox.appendChild(el("div", { className: "list-row" }, [
-              el("span", { text: (tr ? tr.name + " · " : "") + Math.round(s.actual_seconds / 60) + "m" }),
-              el("span", { className: "pill", text: s.status })
-            ]));
-          });
-        }
+        var daySess = sessions.filter(function (s) { return dateKey(s.started_at) === state.selectedDayKey; });
+        if (daySess.length === 0) dayBox.appendChild(el("div", { className: "empty", text: "No sessions recorded on this day." }));
+        else daySess.forEach(function (s) {
+          var tr = getTrack(s.track_id);
+          dayBox.appendChild(el("div", { className: "list-row" }, [
+            el("span", { text: (tr ? tr.name + " · " : "") + Math.round(s.actual_seconds / 60) + "m" }),
+            el("span", { className: "pill", text: s.status })
+          ]));
+        });
 
-        // Log table
         var tbody = document.getElementById("session-log-body");
         clearEl(tbody);
-        if (sessions.length === 0) {
-          tbody.appendChild(el("tr", {}, [el("td", { colspan: "6", className: "empty", text: "No sessions yet." })]));
-        } else {
-          sessions.slice(0, 40).forEach(function (s) {
-            var tr = getTrack(s.track_id);
-            var tk = state.tasks.find(function (x) { return x.id === s.task_id; });
-            tbody.appendChild(el("tr", {}, [
-              el("td", { text: new Date(s.started_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) }),
-              el("td", { text: tr ? tr.name : "—" }),
-              el("td", { text: s.mode.replace("_", " ") }),
-              el("td", { text: Math.round(s.actual_seconds / 60) + "m" }),
-              el("td", {}, [el("span", { className: "pill", text: s.status })]),
-              el("td", { text: tk ? tk.title : "—" })
-            ]));
-          });
-        }
-      }
-
-      function hexToRgba(hex, alpha) {
-        var h = hex.replace("#", "");
-        var r = parseInt(h.slice(0, 2), 16);
-        var g = parseInt(h.slice(2, 4), 16);
-        var b = parseInt(h.slice(4, 6), 16);
-        return "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
+        if (sessions.length === 0) tbody.appendChild(el("tr", {}, [el("td", { colspan: "6", className: "empty", text: "No sessions yet." })]));
+        else sessions.slice(0, 40).forEach(function (s) {
+          var tr = getTrack(s.track_id);
+          var tk = state.tasks.find(function (x) { return x.id === s.task_id; });
+          tbody.appendChild(el("tr", {}, [
+            el("td", { text: new Date(s.started_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) }),
+            el("td", { text: tr ? tr.name : "—" }),
+            el("td", { text: s.mode.replace("_", " ") }),
+            el("td", { text: Math.round(s.actual_seconds / 60) + "m" }),
+            el("td", {}, [el("span", { className: "pill", text: s.status })]),
+            el("td", { text: tk ? tk.title : "—" })
+          ]));
+        });
       }
 
       function renderAll() {
-        document.getElementById("sidebar-profile-name").textContent = state.activeProfile ? state.activeProfile.name : "Default";
-        document.getElementById("badge-tasks").textContent = String(state.tasks.filter(function (t) { return !t.completed; }).length);
+        document.getElementById("sidebar-profile-name").textContent = state.activeProfile ? state.activeProfile.name : "Personal";
+        document.getElementById("badge-tasks").textContent = String(state.tasks.filter(function (t) { return !t.archived && taskStatus(t) === "active"; }).length);
         document.getElementById("badge-locked").textContent = String(state.thoughts.filter(function (t) { return t.state === "locked"; }).length);
-        document.getElementById("storage-label").textContent = useFallback ? "Stored locally (localStorage fallback)" : "Stored locally on this device";
-
+        document.getElementById("storage-label").textContent = useFallback ? "Stored locally (localStorage)" : "Stored locally on this device";
         renderTimer();
         renderSelects();
         renderPresetBar();
@@ -2007,12 +1843,8 @@
 
       function switchView(v) {
         state.view = v;
-        document.querySelectorAll(".nav-btn").forEach(function (b) {
-          b.classList.toggle("active", b.getAttribute("data-view") === v);
-        });
-        document.querySelectorAll(".view").forEach(function (s) {
-          s.classList.toggle("active", s.id === "view-" + v);
-        });
+        document.querySelectorAll(".nav-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-view") === v); });
+        document.querySelectorAll(".view").forEach(function (s) { s.classList.toggle("active", s.id === "view-" + v); });
         if (v === "history") renderHistory();
       }
 
@@ -2035,10 +1867,8 @@
 
       function openTracksModal() {
         renderTracksCRUD();
-        renderSwatches("track-color-swatches", state.trackFormColor, function (c) {
-          state.trackFormColor = c;
-          renderSwatches("track-color-swatches", c, arguments.callee);
-        });
+        var pickColor = function (c) { state.trackFormColor = c; renderSwatches("track-color-swatches", c, pickColor); };
+        renderSwatches("track-color-swatches", state.trackFormColor, pickColor);
         openModal("modal-tracks");
       }
 
@@ -2047,42 +1877,27 @@
         clearEl(list);
         state.tracks.forEach(function (t) {
           list.appendChild(el("div", { className: "list-row" }, [
-            el("div", { style: "display:flex;align-items:center;gap:8px;font-weight:550;" }, [
-              el("span", { className: "dot", style: "background:" + t.color }),
-              t.name
-            ]),
+            el("div", { style: "display:flex;align-items:center;gap:8px;font-weight:550;" }, [el("span", { className: "dot", style: "background:" + t.color }), t.name]),
             el("div", { style: "display:flex;gap:6px;" }, [
-              el("button", {
-                className: "btn btn-sm",
-                type: "button",
-                text: "Edit",
-                onClick: function () {
-                  document.getElementById("track-form-id").value = t.id;
-                  document.getElementById("track-form-name").value = t.name;
-                  state.trackFormColor = t.color;
-                  document.getElementById("track-form-heading").textContent = "Edit Track";
-                  document.getElementById("track-form-submit").textContent = "Update Track";
-                  document.getElementById("track-form-cancel").style.display = "inline-flex";
-                  renderSwatches("track-color-swatches", state.trackFormColor, function (c) {
-                    state.trackFormColor = c;
-                    renderSwatches("track-color-swatches", c, arguments.callee);
-                  });
-                }
-              }),
-              el("button", {
-                className: "btn btn-sm btn-danger",
-                type: "button",
-                text: "Delete",
-                onClick: function () {
-                  dbDelete("tracks", t.id).then(function () {
-                    state.tracks = state.tracks.filter(function (x) { return x.id !== t.id; });
-                    if (state.historyTrackFilter === t.id) state.historyTrackFilter = "all";
-                    if (state.selectedTrackId === t.id) state.selectedTrackId = "";
-                    renderTracksCRUD();
-                    renderAll();
-                  });
-                }
-              })
+              el("button", { className: "btn btn-sm", type: "button", text: "Edit", onClick: function () {
+                document.getElementById("track-form-id").value = t.id;
+                document.getElementById("track-form-name").value = t.name;
+                state.trackFormColor = t.color;
+                document.getElementById("track-form-heading").textContent = "Edit Track";
+                document.getElementById("track-form-submit").textContent = "Update Track";
+                document.getElementById("track-form-cancel").style.display = "inline-flex";
+                var pickColor = function (c) { state.trackFormColor = c; renderSwatches("track-color-swatches", c, pickColor); };
+                renderSwatches("track-color-swatches", state.trackFormColor, pickColor);
+              } }),
+              el("button", { className: "btn btn-sm btn-danger", type: "button", text: "Delete", onClick: function () {
+                dbDelete("tracks", t.id).then(function () {
+                  state.tracks = state.tracks.filter(function (x) { return x.id !== t.id; });
+                  if (state.historyTrackFilter === t.id) state.historyTrackFilter = "all";
+                  if (state.selectedTrackId === t.id) state.selectedTrackId = "";
+                  renderTracksCRUD();
+                  renderAll();
+                });
+              } })
             ])
           ]));
         });
@@ -2107,32 +1922,22 @@
               el("div", { style: "font-size:11.5px;color:var(--text-muted);", text: p.focus + "m / " + p.short_break + "m / " + p.long_break + "m · " + p.cycles + " cycles" })
             ]),
             el("div", { style: "display:flex;gap:6px;" }, [
-              el("button", {
-                className: "btn btn-sm",
-                type: "button",
-                text: "Edit",
-                onClick: function () {
-                  document.getElementById("preset-form-id").value = p.id;
-                  document.getElementById("preset-form-name").value = p.name;
-                  document.getElementById("preset-focus").value = p.focus;
-                  document.getElementById("preset-short").value = p.short_break;
-                  document.getElementById("preset-long").value = p.long_break;
-                  document.getElementById("preset-cycles").value = p.cycles;
-                  document.getElementById("preset-form-submit").textContent = "Update Preset";
-                }
-              }),
-              el("button", {
-                className: "btn btn-sm btn-danger",
-                type: "button",
-                text: "Delete",
-                onClick: function () {
-                  dbDelete("presets", p.id).then(function () {
-                    state.presets = state.presets.filter(function (x) { return x.id !== p.id; });
-                    renderPresetsCRUD();
-                    renderPresetBar();
-                  });
-                }
-              })
+              el("button", { className: "btn btn-sm", type: "button", text: "Edit", onClick: function () {
+                document.getElementById("preset-form-id").value = p.id;
+                document.getElementById("preset-form-name").value = p.name;
+                document.getElementById("preset-focus").value = p.focus;
+                document.getElementById("preset-short").value = p.short_break;
+                document.getElementById("preset-long").value = p.long_break;
+                document.getElementById("preset-cycles").value = p.cycles;
+                document.getElementById("preset-form-submit").textContent = "Update Preset";
+              } }),
+              el("button", { className: "btn btn-sm btn-danger", type: "button", text: "Delete", onClick: function () {
+                dbDelete("presets", p.id).then(function () {
+                  state.presets = state.presets.filter(function (x) { return x.id !== p.id; });
+                  renderPresetsCRUD();
+                  renderPresetBar();
+                });
+              } })
             ])
           ]));
         });
@@ -2149,10 +1954,8 @@
         document.getElementById("task-form-due").value = task && task.due_date ? task.due_date : "";
         document.getElementById("task-form-tags").value = task && task.tags ? task.tags.join(", ") : "";
         state.taskFormColor = task && task.color ? task.color : COLORS[0];
-        renderSwatches("task-color-swatches", state.taskFormColor, function (c) {
-          state.taskFormColor = c;
-          renderSwatches("task-color-swatches", c, arguments.callee);
-        });
+        var pickColor = function (c) { state.taskFormColor = c; renderSwatches("task-color-swatches", c, pickColor); };
+        renderSwatches("task-color-swatches", state.taskFormColor, pickColor);
         openModal("modal-task");
       }
 
@@ -2164,32 +1967,16 @@
           list.appendChild(el("div", { className: "list-row" }, [
             el("div", { style: "font-weight:600;", text: p.name + (isCur ? " (Active)" : "") }),
             el("div", { style: "display:flex;gap:6px;" }, [
-              !isCur ? el("button", {
-                className: "btn btn-sm btn-primary",
-                type: "button",
-                text: "Switch",
-                onClick: function () {
-                  state.activeProfile = p;
-                  loadProfile(p.id).then(function () {
-                    renderProfilesModal();
-                    toast("Switched to " + p.name);
-                  });
-                }
-              }) : null,
-              state.profiles.length > 1 ? el("button", {
-                className: "btn btn-sm btn-danger",
-                type: "button",
-                text: "Delete",
-                onClick: function () {
-                  dbDelete("profiles", p.id).then(function () {
-                    state.profiles = state.profiles.filter(function (x) { return x.id !== p.id; });
-                    if (isCur) {
-                      state.activeProfile = state.profiles[0];
-                      return loadProfile(state.activeProfile.id);
-                    }
-                  }).then(renderProfilesModal);
-                }
-              }) : null
+              !isCur ? el("button", { className: "btn btn-sm btn-primary", type: "button", text: "Switch", onClick: function () {
+                state.activeProfile = p;
+                loadProfile(p.id).then(function () { renderProfilesModal(); toast("Switched to " + p.name); });
+              } }) : null,
+              state.profiles.length > 1 ? el("button", { className: "btn btn-sm btn-danger", type: "button", text: "Delete", onClick: function () {
+                dbDelete("profiles", p.id).then(function () {
+                  state.profiles = state.profiles.filter(function (x) { return x.id !== p.id; });
+                  if (isCur) { state.activeProfile = state.profiles[0]; return loadProfile(state.activeProfile.id); }
+                }).then(renderProfilesModal);
+              } }) : null
             ])
           ]));
         });
@@ -2205,15 +1992,12 @@
         URL.revokeObjectURL(url);
       }
 
-      /* -------------------- EVENT WIRING -------------------- */
-      document.querySelectorAll(".nav-btn").forEach(function (b) {
-        b.addEventListener("click", function () { switchView(b.getAttribute("data-view")); });
-      });
-      document.querySelectorAll("[data-close]").forEach(function (b) {
-        b.addEventListener("click", function () { closeModal(b.getAttribute("data-close")); });
-      });
-      document.querySelectorAll(".mode-tab").forEach(function (tab) {
-        tab.addEventListener("click", function () { setTimerMode(tab.getAttribute("data-mode")); });
+      /* -------------------- EVENTS -------------------- */
+      document.querySelectorAll(".nav-btn").forEach(function (b) { b.addEventListener("click", function () { switchView(b.getAttribute("data-view")); }); });
+      document.querySelectorAll("[data-close]").forEach(function (b) { b.addEventListener("click", function () { closeModal(b.getAttribute("data-close")); }); });
+      document.querySelectorAll(".mode-tab").forEach(function (tab) { tab.addEventListener("click", function () { setTimerMode(tab.getAttribute("data-mode")); }); });
+      document.querySelectorAll("#task-status-tabs .chip").forEach(function (c) {
+        c.addEventListener("click", function () { state.taskStatusFilter = c.getAttribute("data-status"); renderTasks(); });
       });
 
       document.getElementById("timer-start-btn").addEventListener("click", toggleStartPause);
@@ -2224,21 +2008,13 @@
       document.getElementById("focus-manage-tracks-btn").addEventListener("click", openTracksModal);
       document.getElementById("tasks-manage-tracks-btn").addEventListener("click", openTracksModal);
       document.getElementById("new-task-btn").addEventListener("click", function () { openTaskModal(null); });
-      document.getElementById("open-profiles-btn").addEventListener("click", function () {
-        renderProfilesModal();
-        openModal("modal-profiles");
-      });
+      document.getElementById("open-profiles-btn").addEventListener("click", function () { renderProfilesModal(); openModal("modal-profiles"); });
 
-      document.getElementById("focus-track-select").addEventListener("change", function (e) {
-        state.selectedTrackId = e.target.value;
-      });
+      document.getElementById("focus-track-select").addEventListener("change", function (e) { state.selectedTrackId = e.target.value; });
       document.getElementById("focus-task-select").addEventListener("change", function (e) {
         state.linkedTaskId = e.target.value;
         var tk = state.tasks.find(function (x) { return x.id === state.linkedTaskId; });
-        if (tk && tk.track_id) {
-          state.selectedTrackId = tk.track_id;
-          document.getElementById("focus-track-select").value = tk.track_id;
-        }
+        if (tk && tk.track_id) { state.selectedTrackId = tk.track_id; document.getElementById("focus-track-select").value = tk.track_id; }
       });
 
       document.getElementById("theme-toggle-btn").addEventListener("click", function () {
@@ -2247,14 +2023,12 @@
         document.documentElement.classList.toggle("light", state.theme === "light");
         this.textContent = state.theme === "dark" ? "Light" : "Dark";
       });
-
       document.getElementById("sound-toggle-btn").addEventListener("click", function () {
         state.soundOn = !state.soundOn;
         localStorage.setItem("lockbox_sound", state.soundOn ? "on" : "off");
         this.textContent = state.soundOn ? "Sound On" : "Muted";
       });
 
-      // Thought dump
       document.querySelectorAll("#dump-tags .chip").forEach(function (c) {
         c.addEventListener("click", function () {
           var tg = c.getAttribute("data-tag");
@@ -2267,14 +2041,13 @@
         var input = document.getElementById("dump-input");
         var txt = input.value.trim();
         if (!txt) return;
-        var tags = Object.keys(state.dumpTags).filter(function (k) { return state.dumpTags[k]; });
         var th = {
           id: uid(),
           profile_id: state.activeProfile.id,
           session_id: state.timer.running ? state.timer.sessionId : null,
           track_id: state.selectedTrackId || null,
           content: txt,
-          tags: tags,
+          tags: Object.keys(state.dumpTags).filter(function (k) { return state.dumpTags[k]; }),
           state: "locked",
           created_at: Date.now()
         };
@@ -2286,10 +2059,7 @@
         });
       }
       document.getElementById("dump-save-btn").addEventListener("click", saveThought);
-      document.getElementById("dump-input").addEventListener("keydown", function (e) {
-        if (e.key === "Enter") { e.preventDefault(); saveThought(); }
-      });
-
+      document.getElementById("dump-input").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); saveThought(); } });
       document.addEventListener("keydown", function (e) {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
           e.preventDefault();
@@ -2298,39 +2068,30 @@
         }
       });
 
-      // Vault tabs
       ["locked", "review", "archived"].forEach(function (tab) {
-        document.getElementById("vault-tab-" + tab).addEventListener("click", function () {
-          state.vaultTab = tab;
-          renderVault();
-        });
+        document.getElementById("vault-tab-" + tab).addEventListener("click", function () { state.vaultTab = tab; renderVault(); });
       });
       document.getElementById("vault-unlock-all-btn").addEventListener("click", function () {
         if (state.timer.running) return toast("Finish your active focus session first.");
         unlockSessionThoughts().then(function () { toast("Unlocked thoughts for review."); renderAll(); });
       });
+      document.getElementById("break-seal-confirm-btn").addEventListener("click", function () {
+        if (document.getElementById("break-seal-input").value.trim().toUpperCase() !== "CONFIRM") return toast("Type CONFIRM to unlock.");
+        var th = state.thoughts.find(function (x) { return x.id === state.pendingBreakSealId; });
+        if (th) { th.state = "review"; th.unlocked_at = Date.now(); dbPut("thoughts", th).then(function () { closeModal("modal-break-seal"); renderAll(); toast("Seal broken."); }); }
+      });
 
-      // Filters
-      ["task-search", "task-filter-track", "task-filter-status", "task-filter-priority", "task-sort"].forEach(function (id) {
+      ["task-search", "task-filter-track", "task-filter-priority", "task-sort"].forEach(function (id) {
         document.getElementById(id).addEventListener("input", renderTasks);
       });
 
-      // Calendar nav & streak threshold
-      document.getElementById("cal-prev-btn").addEventListener("click", function () {
-        state.calDate.setMonth(state.calDate.getMonth() - 1);
-        renderHistory();
-      });
-      document.getElementById("cal-next-btn").addEventListener("click", function () {
-        state.calDate.setMonth(state.calDate.getMonth() + 1);
-        renderHistory();
-      });
+      document.getElementById("cal-prev-btn").addEventListener("click", function () { state.calDate.setMonth(state.calDate.getMonth() - 1); renderHistory(); });
+      document.getElementById("cal-next-btn").addEventListener("click", function () { state.calDate.setMonth(state.calDate.getMonth() + 1); renderHistory(); });
       document.getElementById("streak-min-input").addEventListener("change", function (e) {
-        var val = Math.max(5, Math.min(240, parseInt(e.target.value, 10) || 25));
-        state.activeProfile.streak_min_minutes = val;
+        state.activeProfile.streak_min_minutes = Math.max(5, Math.min(240, parseInt(e.target.value, 10) || 25));
         dbPut("profiles", state.activeProfile).then(renderHistory);
       });
 
-      // Track form
       document.getElementById("track-form-cancel").addEventListener("click", function () {
         document.getElementById("track-form-id").value = "";
         document.getElementById("track-form-name").value = "";
@@ -2358,7 +2119,6 @@
         });
       });
 
-      // Preset apply & form
       document.getElementById("preset-apply-btn").addEventListener("click", function () {
         state.timer.focus = Math.max(1, parseInt(document.getElementById("preset-focus").value, 10) || 25);
         state.timer.short_break = Math.max(1, parseInt(document.getElementById("preset-short").value, 10) || 5);
@@ -2394,26 +2154,28 @@
         });
       });
 
-      // Task form
       document.getElementById("task-form").addEventListener("submit", function (e) {
         e.preventDefault();
         var id = document.getElementById("task-form-id").value;
         var existing = id ? state.tasks.find(function (x) { return x.id === id; }) : null;
-        var rawTags = document.getElementById("task-form-tags").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
         var t = {
           id: existing ? existing.id : uid(),
           profile_id: state.activeProfile.id,
           track_id: document.getElementById("task-form-track").value || null,
           title: document.getElementById("task-form-title").value.trim(),
           description: document.getElementById("task-form-desc").value.trim(),
-          tags: rawTags,
+          tags: document.getElementById("task-form-tags").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean),
           color: state.taskFormColor,
           priority: document.getElementById("task-form-priority").value,
           estimated_pomodoros: parseInt(document.getElementById("task-form-est").value, 10) || 1,
           completed_pomodoros: existing ? (existing.completed_pomodoros || 0) : 0,
           due_date: document.getElementById("task-form-due").value || null,
+          status: existing ? taskStatus(existing) : "active",
           completed: existing ? !!existing.completed : false,
-          order: existing ? (existing.order || 0) : state.tasks.length,
+          archived: existing ? !!existing.archived : false,
+          archived_at: existing ? (existing.archived_at || null) : null,
+          missed_at: existing ? (existing.missed_at || null) : null,
+          completed_at: existing ? (existing.completed_at || null) : null,
           created_at: existing ? existing.created_at : Date.now()
         };
         dbPut("tasks", t).then(function () {
@@ -2425,7 +2187,6 @@
         });
       });
 
-      // Profile create / export / import / reset / sample
       document.getElementById("profile-create-form").addEventListener("submit", function (e) {
         e.preventDefault();
         var name = document.getElementById("profile-new-name").value.trim();
@@ -2436,55 +2197,33 @@
           state.activeProfile = p;
           document.getElementById("profile-new-name").value = "";
           return loadProfile(p.id);
-        }).then(function () {
-          renderProfilesModal();
-          toast("Created profile: " + name);
-        });
+        }).then(function () { renderProfilesModal(); toast("Created profile: " + name); });
       });
 
       document.getElementById("export-profile-btn").addEventListener("click", function () {
-        downloadJSON({
-          version: 3,
-          exported_at: Date.now(),
-          profiles: [state.activeProfile],
-          tracks: state.tracks,
-          presets: state.presets,
-          tasks: state.tasks,
-          sessions: state.sessions,
-          thoughts: state.thoughts
-        }, "lockbox-" + state.activeProfile.name.toLowerCase().replace(/\s+/g, "-") + ".json");
+        downloadJSON({ version: 4, exported_at: Date.now(), profiles: [state.activeProfile], tracks: state.tracks, presets: state.presets, tasks: state.tasks, sessions: state.sessions, thoughts: state.thoughts },
+          "lockbox-" + state.activeProfile.name.toLowerCase().replace(/\s+/g, "-") + ".json");
       });
-
       document.getElementById("export-all-btn").addEventListener("click", function () {
         Promise.all(STORES.map(dbGetAll)).then(function (all) {
-          var payload = { version: 3, exported_at: Date.now() };
+          var payload = { version: 4, exported_at: Date.now() };
           STORES.forEach(function (s, i) { payload[s] = all[i]; });
           downloadJSON(payload, "lockbox-full-backup.json");
         });
       });
-
       document.getElementById("import-json-input").addEventListener("change", function (e) {
         var file = e.target.files[0];
         if (!file) return;
         file.text().then(function (txt) {
           var data = JSON.parse(txt);
           var ops = [];
-          STORES.forEach(function (s) {
-            (data[s] || []).forEach(function (item) { ops.push(dbPut(s, item)); });
-          });
+          STORES.forEach(function (s) { (data[s] || []).forEach(function (item) { ops.push(dbPut(s, item)); }); });
           return Promise.all(ops);
-        }).then(function () {
-          return dbGetAll("profiles");
-        }).then(function (profiles) {
+        }).then(function () { return dbGetAll("profiles"); }).then(function (profiles) {
           state.profiles = profiles;
           if (!state.activeProfile && profiles.length) state.activeProfile = profiles[0];
           return loadProfile(state.activeProfile.id);
-        }).then(function () {
-          renderProfilesModal();
-          toast("Backup imported.");
-        }).catch(function () {
-          toast("Invalid JSON backup file.");
-        });
+        }).then(function () { renderProfilesModal(); toast("Backup imported."); }).catch(function () { toast("Invalid JSON file."); });
         e.target.value = "";
       });
 
@@ -2494,11 +2233,7 @@
         ["tracks", "presets", "tasks", "sessions", "thoughts"].forEach(function (s) {
           state[s].forEach(function (item) { ops.push(dbDelete(s, item.id)); });
         });
-        Promise.all(ops).then(function () {
-          return loadProfile(pid);
-        }).then(function () {
-          toast("Profile reset.");
-        });
+        Promise.all(ops).then(function () { return loadProfile(pid); }).then(function () { toast("Profile reset."); });
       });
 
       document.getElementById("load-sample-btn").addEventListener("click", function () {
@@ -2506,33 +2241,21 @@
         var study = state.tracks[0];
         var writing = state.tracks[1] || study;
         var now = Date.now();
-        var t1 = { id: uid(), profile_id: pid, track_id: study.id, title: "Review Linear Algebra notes", description: "Eigenvalues & practice problems", tags: ["exam"], color: study.color, priority: "high", completed: false, estimated_pomodoros: 3, completed_pomodoros: 1, order: 0, created_at: now };
-        var t2 = { id: uid(), profile_id: pid, track_id: writing.id, title: "Draft chapter 2 opening", description: "500 words focused drafting", tags: ["draft"], color: writing.color, priority: "medium", completed: false, estimated_pomodoros: 2, completed_pomodoros: 1, order: 1, created_at: now };
-        var ops = [dbPut("tasks", t1), dbPut("tasks", t2)];
+        var yest = dateKey(now - 86400000);
+        var today = dateKey(now);
+        var ops = [
+          dbPut("tasks", { id: uid(), profile_id: pid, track_id: study.id, title: "Finish Chapter 4 problem set", description: "Due yesterday", tags: ["exam"], color: study.color, priority: "high", status: "active", completed: false, archived: false, due_date: yest, estimated_pomodoros: 3, completed_pomodoros: 1, created_at: now - 172800000 }),
+          dbPut("tasks", { id: uid(), profile_id: pid, track_id: writing.id, title: "Draft chapter 2 opening", description: "500 words", tags: ["draft"], color: writing.color, priority: "medium", status: "completed", completed: true, archived: false, due_date: today, estimated_pomodoros: 2, completed_pomodoros: 2, completed_at: now - 3600000, created_at: now - 86400000 }),
+          dbPut("tasks", { id: uid(), profile_id: pid, track_id: study.id, title: "Flashcard review (skipped)", description: "Did not do yesterday", tags: ["review"], color: study.color, priority: "low", status: "missed", completed: false, archived: true, due_date: yest, missed_at: now - 4000000, archived_at: now - 3500000, estimated_pomodoros: 1, completed_pomodoros: 0, created_at: now - 172800000 })
+        ];
         for (var i = 0; i < 6; i++) {
           var isW = i % 2 === 1;
           var start = now - i * 86400000 - (i % 3) * 7200000;
-          ops.push(dbPut("sessions", {
-            id: uid(),
-            profile_id: pid,
-            track_id: isW ? writing.id : study.id,
-            task_id: isW ? t2.id : t1.id,
-            mode: "focus",
-            planned_seconds: 1500,
-            actual_seconds: i === 2 ? 900 : 1500,
-            status: i === 2 ? "partial" : "completed",
-            started_at: start,
-            ended_at: start + 1500000
-          }));
+          ops.push(dbPut("sessions", { id: uid(), profile_id: pid, track_id: isW ? writing.id : study.id, task_id: null, mode: "focus", planned_seconds: 1500, actual_seconds: i === 2 ? 900 : 1500, status: i === 2 ? "partial" : "completed", started_at: start, ended_at: start + 1500000 }));
         }
         ops.push(dbPut("thoughts", { id: uid(), profile_id: pid, track_id: study.id, content: "Order new notebook", tags: ["errand"], state: "review", created_at: now - 3600000 }));
         ops.push(dbPut("thoughts", { id: uid(), profile_id: pid, track_id: writing.id, content: "Alternate ending idea", tags: ["idea"], state: "locked", created_at: now - 120000 }));
-        Promise.all(ops).then(function () {
-          closeModal("modal-profiles");
-          return loadProfile(pid);
-        }).then(function () {
-          toast("Sample data loaded.");
-        });
+        Promise.all(ops).then(function () { closeModal("modal-profiles"); return loadProfile(pid); }).then(function () { toast("Sample data loaded."); });
       });
 
       /* -------------------- BOOT -------------------- */
@@ -2540,10 +2263,7 @@
         document.documentElement.classList.toggle("light", state.theme === "light");
         document.getElementById("theme-toggle-btn").textContent = state.theme === "dark" ? "Light" : "Dark";
         document.getElementById("sound-toggle-btn").textContent = state.soundOn ? "Sound On" : "Muted";
-
-        initStorage().then(function () {
-          return dbGetAll("profiles");
-        }).then(function (profiles) {
+        initStorage().then(function () { return dbGetAll("profiles"); }).then(function (profiles) {
           if (profiles.length === 0) {
             var def = { id: uid(), name: "Personal", streak_min_minutes: 25, created_at: Date.now() };
             return dbPut("profiles", def).then(function () { return [def]; });
@@ -2557,11 +2277,8 @@
         });
       }
 
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", boot);
-      } else {
-        boot();
-      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+      else boot();
     })();
   </script>
 </body>
