@@ -359,6 +359,15 @@
     }
     .task-item.done { opacity: 0.6; }
     .task-item.done .task-title { text-decoration: line-through; }
+    .task-item.overdue {
+      border-left: 3px solid var(--danger);
+      background: rgba(239, 68, 68, 0.06);
+    }
+    .pill-overdue {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+    }
+    html.light .pill-overdue { color: #dc2626; }
     .task-check {
       width: 19px;
       height: 19px;
@@ -666,6 +675,7 @@
             <option value="all">All Status</option>
             <option value="active">Active</option>
             <option value="completed">Completed</option>
+            <option value="overdue">Overdue</option>
           </select>
           <select class="select" id="task-filter-priority">
             <option value="all">All Priority</option>
@@ -742,6 +752,24 @@
             <div class="kpi-val" id="kpi-thoughts">0</div>
             <div class="kpi-sub" id="kpi-converted">0 converted to tasks</div>
           </div>
+          <div class="card">
+            <div class="label">Tasks (On-Time / Done)</div>
+            <div class="kpi-val" id="kpi-task-rate">0%</div>
+            <div class="kpi-sub" id="kpi-task-sub">0/0 due tasks done</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <span class="label" style="margin:0;">Task Execution &amp; Overdue</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="pill" id="exec-due-today">Due Today: 0</span>
+              <span class="pill" id="exec-on-time">On Time: 0</span>
+              <span class="pill" id="exec-late">Late: 0</span>
+              <span class="pill pill-overdue" id="exec-overdue">Overdue: 0</span>
+            </div>
+          </div>
+          <div id="exec-overdue-list" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
 
         <div class="charts-grid">
@@ -1442,12 +1470,15 @@
         var stFilter = document.getElementById("task-filter-status").value;
         var prFilter = document.getElementById("task-filter-priority").value;
         var sortBy = document.getElementById("task-sort").value;
+        var today = dateKey(Date.now());
 
         var pWeight = { urgent: 4, high: 3, medium: 2, low: 1 };
         var list = state.tasks.filter(function (t) {
+          var isOverdue = !t.completed && t.due_date && t.due_date < today;
           if (trFilter !== "all" && t.track_id !== trFilter) return false;
           if (stFilter === "active" && t.completed) return false;
           if (stFilter === "completed" && !t.completed) return false;
+          if (stFilter === "overdue" && !isOverdue) return false;
           if (prFilter !== "all" && t.priority !== prFilter) return false;
           if (q && (t.title || "").toLowerCase().indexOf(q) === -1 && (t.description || "").toLowerCase().indexOf(q) === -1) return false;
           return true;
@@ -1468,6 +1499,7 @@
 
         list.forEach(function (t) {
           var tr = getTrack(t.track_id);
+          var isOverdue = !t.completed && t.due_date && t.due_date < today;
           var check = el("input", {
             className: "task-check",
             type: "checkbox",
@@ -1480,6 +1512,9 @@
           check.checked = !!t.completed;
 
           var meta = el("div", { className: "task-meta" });
+          if (isOverdue) {
+            meta.appendChild(el("span", { className: "pill pill-overdue", text: "Overdue" }));
+          }
           if (tr) {
             meta.appendChild(el("span", { className: "pill" }, [
               el("span", { className: "dot", style: "background:" + tr.color }),
@@ -1494,6 +1529,18 @@
           });
 
           var actions = el("div", { className: "task-actions" }, [
+            isOverdue ? el("button", {
+              className: "btn btn-sm",
+              type: "button",
+              text: "Today",
+              onClick: function () {
+                t.due_date = today;
+                dbPut("tasks", t).then(function () {
+                  toast("Rescheduled to today.");
+                  renderAll();
+                });
+              }
+            }) : null,
             el("button", {
               className: "btn btn-sm btn-primary",
               type: "button",
@@ -1524,7 +1571,7 @@
             })
           ]);
 
-          var row = el("div", { className: "task-item" + (t.completed ? " done" : "") }, [
+          var row = el("div", { className: "task-item" + (t.completed ? " done" : "") + (isOverdue ? " overdue" : "") }, [
             check,
             el("div", { className: "task-body" }, [
               el("div", { className: "task-title", text: t.title }),
@@ -1784,6 +1831,72 @@
         document.getElementById("kpi-best").textContent = "Best streak: " + st.best + "d";
         document.getElementById("kpi-thoughts").textContent = String(thoughts.length);
         document.getElementById("kpi-converted").textContent = thoughts.filter(function (t) { return t.state === "converted"; }).length + " converted to tasks";
+
+        // Task Execution & Overdue (scoped to selected track)
+        var scopedTasks = state.historyTrackFilter === "all"
+          ? state.tasks
+          : state.tasks.filter(function (t) { return t.track_id === state.historyTrackFilter; });
+        var dueUpToToday = scopedTasks.filter(function (t) { return t.due_date && t.due_date <= todayKey; });
+        var dueToday = scopedTasks.filter(function (t) { return t.due_date === todayKey && !t.completed; });
+        var overdueTasks = scopedTasks.filter(function (t) { return !t.completed && t.due_date && t.due_date < todayKey; });
+        var doneOnTime = dueUpToToday.filter(function (t) {
+          return t.completed && (!t.completed_at || dateKey(t.completed_at) <= t.due_date);
+        });
+        var doneLate = dueUpToToday.filter(function (t) {
+          return t.completed && t.completed_at && dateKey(t.completed_at) > t.due_date;
+        });
+        var doneUpToToday = dueUpToToday.filter(function (t) { return t.completed; });
+        var taskRate = dueUpToToday.length ? Math.round((doneUpToToday.length / dueUpToToday.length) * 100) : 0;
+
+        document.getElementById("kpi-task-rate").textContent = dueUpToToday.length ? (taskRate + "%") : "—";
+        document.getElementById("kpi-task-sub").textContent = doneUpToToday.length + "/" + dueUpToToday.length + " due tasks done";
+        document.getElementById("exec-due-today").textContent = "Due Today: " + dueToday.length;
+        document.getElementById("exec-on-time").textContent = "On Time: " + doneOnTime.length;
+        document.getElementById("exec-late").textContent = "Late: " + doneLate.length;
+        document.getElementById("exec-overdue").textContent = "Overdue: " + overdueTasks.length;
+
+        var ovBox = document.getElementById("exec-overdue-list");
+        clearEl(ovBox);
+        if (overdueTasks.length === 0) {
+          ovBox.appendChild(el("div", { style: "font-size:12.5px;color:var(--text-muted);", text: "No overdue tasks in this view." }));
+        } else {
+          overdueTasks.forEach(function (t) {
+            var tr = getTrack(t.track_id);
+            ovBox.appendChild(el("div", { className: "list-row", style: "border-left:3px solid var(--danger);" }, [
+              el("div", { style: "display:flex;flex-direction:column;gap:2px;" }, [
+                el("span", { style: "font-weight:600;", text: t.title }),
+                el("span", { style: "font-size:11.5px;color:var(--text-muted);", text: (tr ? tr.name + " · " : "") + "Due " + t.due_date })
+              ]),
+              el("div", { style: "display:flex;gap:6px;" }, [
+                el("button", {
+                  className: "btn btn-sm",
+                  type: "button",
+                  text: "Today",
+                  onClick: function () {
+                    t.due_date = todayKey;
+                    dbPut("tasks", t).then(function () {
+                      toast("Rescheduled to today.");
+                      renderAll();
+                    });
+                  }
+                }),
+                el("button", {
+                  className: "btn btn-sm btn-primary",
+                  type: "button",
+                  text: "Mark Done",
+                  onClick: function () {
+                    t.completed = true;
+                    t.completed_at = Date.now();
+                    dbPut("tasks", t).then(function () {
+                      toast("Task completed.");
+                      renderAll();
+                    });
+                  }
+                })
+              ])
+            ]));
+          });
+        }
 
         // Daily chart (7 days)
         var dailyItems = [];
