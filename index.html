@@ -469,7 +469,7 @@
       <button class="profile-pill" id="open-profiles-btn" type="button">
         <div style="min-width:0">
           <div class="profile-name" id="sidebar-profile-name">Personal</div>
-          <div class="profile-sub">Switch, PIN or backup</div>
+          <div class="profile-sub">Switch or backup</div>
         </div>
         <span style="color:var(--text-muted);font-size:12px;">&#9662;</span>
       </button>
@@ -582,6 +582,7 @@
 
         <div class="status-tabs" id="task-status-tabs">
           <button class="chip active" data-status="active" type="button">All Active</button>
+          <button class="chip" data-status="today" type="button">Today’s Plan</button>
           <button class="chip" data-status="overdue" type="button">Overdue</button>
           <button class="chip" data-status="completed" type="button">Completed</button>
           <button class="chip" data-status="missed" type="button">Missed</button>
@@ -605,6 +606,7 @@
           </select>
         </div>
 
+        <div class="note-banner" id="plan-summary"></div>
         <div class="task-list" id="task-list"></div>
       </section>
 
@@ -901,6 +903,24 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="modal-wrap">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="wrap-title">
+      <h2 class="modal-title" id="wrap-title">Session complete</h2>
+      <div id="wrap-body" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <button class="btn btn-primary" id="wrap-done" type="button">Done</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-confirm">
+    <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-text">
+      <p id="confirm-text"></p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="confirm-no" type="button">Cancel</button>
+        <button class="btn btn-danger" id="confirm-yes" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-wrap" id="toast-wrap"></div>
 
   <script>
@@ -996,7 +1016,7 @@
       }
       function fbWrite(store, arr) {
         try { localStorage.setItem(LS_PREFIX + store, JSON.stringify(arr)); }
-        catch (e) { toast("Storage quota reached."); }
+        catch (e) { toast("Storage is full. Export a backup and free some space."); throw e; }
       }
 
       function dbGetAll(store) {
@@ -1016,46 +1036,152 @@
         });
       }
 
+      function dbWrite(store, run, fallback) {
+        return new Promise(function (resolve, reject) {
+          if (useFallback || !db) { fallback(); return resolve(); }
+          var tx = db.transaction(store, "readwrite");
+          run(tx.objectStore(store));
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = tx.onabort = function () { reject(tx.error || new Error("Write failed")); };
+        });
+      }
+
       function dbPut(store, item) {
-        if (useFallback || !db) {
+        return dbWrite(store, function (os) { os.put(item); }, function () {
           var arr = fbRead(store);
           var idx = arr.findIndex(function (x) { return x.id === item.id; });
           if (idx >= 0) arr[idx] = item; else arr.push(item);
           fbWrite(store, arr);
-          return Promise.resolve(item);
-        }
-        return new Promise(function (resolve) {
-          try {
-            var tx = db.transaction(store, "readwrite");
-            tx.objectStore(store).put(item);
-            tx.oncomplete = function () { resolve(item); };
-            tx.onerror = function () { resolve(item); };
-          } catch (e) { resolve(item); }
-        });
+        }).then(function () { return item; });
       }
 
       function dbDelete(store, id) {
-        if (useFallback || !db) {
+        return dbWrite(store, function (os) { os.delete(id); }, function () {
           fbWrite(store, fbRead(store).filter(function (x) { return x.id !== id; }));
-          return Promise.resolve();
-        }
-        return new Promise(function (resolve) {
-          try {
-            var tx = db.transaction(store, "readwrite");
-            tx.objectStore(store).delete(id);
-            tx.oncomplete = function () { resolve(); };
-            tx.onerror = function () { resolve(); };
-          } catch (e) { resolve(); }
         });
       }
 
+      window.addEventListener("unhandledrejection", function () { toast("Couldn’t save. Your last change may be lost."); });
+
+      /* -------------------- HELPERS -------------------- */
+      function daysAgo(n) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.getTime(); }
+
+      function inSession() { return state.timer.mode === "focus" && !!state.timer.startedAt; }
+
+      function busy() {
+        if (state.timer.startedAt) toast("Finish or reset the current session first.");
+        return !!state.timer.startedAt;
+      }
+
+      var confirmAction = null;
+      function ask(message, action, label) {
+        confirmAction = action;
+        document.getElementById("confirm-text").textContent = message;
+        document.getElementById("confirm-yes").textContent = label || "Delete";
+        openModal("modal-confirm");
+        document.getElementById("confirm-no").focus();
+      }
+
+      function saveTimer() {
+        if (!state.activeProfile) return;
+        var copy = Object.assign({}, state.timer, { intervalId: null, profileId: state.activeProfile.id, linkedTaskId: state.linkedTaskId, selectedTrackId: state.selectedTrackId });
+        try { localStorage.setItem("lockbox_timer", JSON.stringify(copy)); } catch (e) {}
+      }
+
+      function restoreTimer(profiles) {
+        try {
+          var t = JSON.parse(localStorage.getItem("lockbox_timer"));
+          if (!t || !profiles.some(function (p) { return p.id === t.profileId; })) return;
+          Object.keys(state.timer).forEach(function (k) { if (k in t) state.timer[k] = t[k]; });
+          state.linkedTaskId = t.linkedTaskId || "";
+          state.selectedTrackId = t.selectedTrackId || "";
+          localStorage.setItem("lockbox_active_profile", t.profileId);
+        } catch (e) {}
+      }
+
+      /* Log a part-finished session before leaving it */
+      function leaveSession() {
+        var t = state.timer;
+        if (t.running) t.remainingSec = Math.max(0, (t.endTs - Date.now()) / 1000);
+        if (t.startedAt && t.plannedSec - t.remainingSec > 5) {
+          logSession("partial").then(function () { toast("Partial session logged."); renderAll(); });
+        }
+      }
+
+      function notify(body) {
+        try { if (window.Notification && Notification.permission === "granted") new Notification("Lockbox Focus", { body: body }); } catch (e) {}
+      }
+
+      function convertThought(th) {
+        var task = { id: uid(), profile_id: state.activeProfile.id, track_id: th.track_id || null, title: th.content, description: "", tags: th.tags || [], color: COLORS[0], priority: "medium", status: "active", completed: false, archived: false, estimated_pomodoros: 1, completed_pomodoros: 0, created_at: Date.now() };
+        th.state = "converted";
+        th.converted_task_id = task.id;
+        return Promise.all([dbPut("tasks", task), dbPut("thoughts", th)]).then(function () {
+          state.tasks.push(task);
+          toast("Converted to task.");
+          renderAll();
+        });
+      }
+
+      function showWrapUp(ids, taskId) {
+        var box = document.getElementById("wrap-body");
+        clearEl(box);
+        var task = state.tasks.find(function (x) { return x.id === taskId; });
+        if (task && taskStatus(task) === "active") {
+          var row = el("div", { className: "list-row" }, [el("span", { text: "Did you finish “" + task.title + "”?" })]);
+          row.appendChild(el("button", { className: "btn btn-sm btn-primary", type: "button", text: "Yes, mark done", onClick: function () {
+            task.status = "completed"; task.completed = true; task.completed_at = Date.now();
+            dbPut("tasks", task).then(function () { row.remove(); renderAll(); });
+          } }));
+          box.appendChild(row);
+        }
+        var items = state.thoughts.filter(function (t) { return ids.indexOf(t.id) >= 0; });
+        if (!items.length) box.appendChild(el("div", { className: "empty", text: "No thoughts were locked this session." }));
+        items.forEach(function (th) {
+          var row = el("div", { className: "list-row", style: "flex-wrap:wrap;" }, [el("span", { text: th.content })]);
+          var gone = function () { row.remove(); renderAll(); };
+          var btn = function (label, fn) { return el("button", { className: "btn btn-sm", type: "button", text: label, onClick: fn }); };
+          row.appendChild(el("div", { style: "display:flex;gap:6px;" }, [
+            btn("To Task", function () { convertThought(th).then(gone); }),
+            btn("Archive", function () { th.state = "archived"; dbPut("thoughts", th).then(gone); }),
+            btn("Discard", function () { ask("Discard this thought for good?", function () {
+              dbDelete("thoughts", th.id).then(function () { state.thoughts = state.thoughts.filter(function (x) { return x.id !== th.id; }); gone(); });
+            }, "Discard"); })
+          ]));
+          box.appendChild(row);
+        });
+        openModal("modal-wrap");
+      }
+
+      function renderPlan() {
+        var today = dateKey(Date.now());
+        var plan = state.tasks.filter(function (t) { return !t.archived && t.planned_for === today; });
+        var ids = plan.map(function (t) { return t.id; });
+        var est = plan.reduce(function (n, t) { return n + (t.estimated_pomodoros || 1); }, 0);
+        var act = state.sessions.filter(function (s) { return s.mode === "focus" && s.status === "completed" && ids.indexOf(s.task_id) >= 0 && dateKey(s.started_at) === today; }).length;
+        var past = state.tasks.filter(function (t) { return taskStatus(t) === "completed" && t.completed_pomodoros > 0; });
+        var pe = past.reduce(function (n, t) { return n + (t.estimated_pomodoros || 1); }, 0);
+        var pa = past.reduce(function (n, t) { return n + t.completed_pomodoros; }, 0);
+        document.getElementById("plan-summary").textContent = (plan.length ? "Today: " + plan.length + " planned, " + est + " pomodoros estimated, " + act + " done." : "Nothing planned today. Use “Plan today” on a task.") +
+          (pe ? " Finished tasks have taken " + (pa / pe).toFixed(1) + "× their estimates." : "");
+      }
+
       /* -------------------- WEB AUDIO -------------------- */
+      var audioCtx = null;
+      function unlockAudio() {
+        try {
+          var C = window.AudioContext || window.webkitAudioContext;
+          if (!audioCtx && C) audioCtx = new C();
+          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        } catch (e) {}
+      }
+
       function playChime() {
         if (!state.soundOn) return;
         try {
-          var AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          var ctx = new AudioCtx();
+          unlockAudio();
+          var ctx = audioCtx;
+          if (!ctx) return;
           var now = ctx.currentTime;
           [523.25, 659.25, 783.99].forEach(function (freq, i) {
             var osc = ctx.createOscillator();
@@ -1188,7 +1314,7 @@
           actual_seconds: actual,
           status: status,
           started_at: state.timer.startedAt,
-          ended_at: Date.now()
+          ended_at: status === "completed" ? Math.min(Date.now(), state.timer.endTs) : Date.now()
         };
         return dbPut("sessions", session).then(function () {
           state.sessions.unshift(session);
@@ -1215,18 +1341,18 @@
           stopInterval();
           playChime();
           var finishedMode = state.timer.mode;
-          logSession("completed").then(function () {
-            if (finishedMode === "focus") {
-              return unlockSessionThoughts().then(function () {
-                toast("Focus complete! Thoughts unlocked.");
-                if (state.timer.currentCycle >= state.timer.cycles) { state.timer.currentCycle = 1; setTimerMode("long_break"); }
-                else { state.timer.currentCycle += 1; setTimerMode("short_break"); }
-              });
-            } else {
-              toast("Break finished. Ready to focus.");
-              setTimerMode("focus");
-            }
-          }).then(renderAll);
+          var taskId = state.linkedTaskId;
+          var ids = state.thoughts.filter(function (t) { return t.state === "locked"; }).map(function (t) { return t.id; });
+          var saved = logSession("completed");
+          var wasFocus = finishedMode === "focus";
+          var long = wasFocus && state.timer.currentCycle >= state.timer.cycles;
+          if (wasFocus) state.timer.currentCycle = long ? 1 : state.timer.currentCycle + 1;
+          setTimerMode(wasFocus ? (long ? "long_break" : "short_break") : "focus");
+          notify(wasFocus ? "Focus complete. Time for a break." : "Break finished. Ready to focus.");
+          saved.then(function () { return wasFocus ? unlockSessionThoughts() : null; }).then(function () {
+            renderAll();
+            if (wasFocus) showWrapUp(ids, taskId); else toast("Break finished. Ready to focus.");
+          });
           return;
         }
         state.timer.remainingSec = rem;
@@ -1234,25 +1360,23 @@
       }
 
       function toggleStartPause() {
-        if (state.timer.running) { state.timer.running = false; stopInterval(); renderTimer(); }
+        unlockAudio();
+        if (window.Notification && Notification.permission === "default") Notification.requestPermission();
+        if (state.timer.running) { state.timer.remainingSec = Math.max(0, (state.timer.endTs - Date.now()) / 1000); state.timer.running = false; stopInterval(); renderTimer(); renderVault(); }
         else {
           if (!state.timer.startedAt) { state.timer.startedAt = Date.now(); state.timer.sessionId = uid(); }
           state.timer.running = true;
           state.timer.endTs = Date.now() + state.timer.remainingSec * 1000;
           state.timer.intervalId = setInterval(onTimerTick, 250);
           renderTimer();
+          renderVault();
         }
       }
 
       function resetTimer() {
-        var hadProgress = state.timer.startedAt && state.timer.remainingSec < state.timer.plannedSec - 5;
-        stopInterval();
-        state.timer.running = false;
-        if (hadProgress) {
-          logSession("partial").then(function () { toast("Partial session logged."); setTimerMode(state.timer.mode); renderAll(); });
-        } else {
-          setTimerMode(state.timer.mode);
-        }
+        leaveSession();
+        setTimerMode(state.timer.mode);
+        renderVault();
       }
 
       /* -------------------- RENDERING -------------------- */
@@ -1269,6 +1393,7 @@
         document.querySelectorAll(".mode-tab").forEach(function (tab) {
           tab.classList.toggle("active", tab.getAttribute("data-mode") === state.timer.mode);
         });
+        saveTimer();
       }
 
       function renderSelects() {
@@ -1291,8 +1416,12 @@
         var ts = document.getElementById("focus-task-select");
         clearEl(ts);
         ts.appendChild(el("option", { value: "", text: "No task linked (free focus)" }));
-        state.tasks.filter(function (t) { return !t.archived && taskStatus(t) === "active"; }).forEach(function (t) {
-          ts.appendChild(el("option", { value: t.id, text: t.title }));
+        var today = dateKey(Date.now());
+        var open = state.tasks.filter(function (t) { return !t.archived && taskStatus(t) === "active"; });
+        open.sort(function (a, b) { return (b.planned_for === today) - (a.planned_for === today); });
+        if (!state.timer.startedAt && !open.some(function (t) { return t.id === state.linkedTaskId; })) state.linkedTaskId = "";
+        state.tasks.filter(function (t) { return open.indexOf(t) < 0 && t.id === state.linkedTaskId; }).concat(open).forEach(function (t) {
+          ts.appendChild(el("option", { value: t.id, text: (t.planned_for === today ? "★ " : "") + t.title }));
         });
         ts.value = state.linkedTaskId;
       }
@@ -1306,6 +1435,7 @@
             type: "button",
             text: p.name,
             onClick: function () {
+              leaveSession();
               state.timer.focus = p.focus;
               state.timer.short_break = p.short_break;
               state.timer.long_break = p.long_break;
@@ -1337,6 +1467,7 @@
           else {
             if (isArch) return false;
             if (state.taskStatusFilter === "active" && st !== "active") return false;
+            if (state.taskStatusFilter === "today" && t.planned_for !== today) return false;
             if (state.taskStatusFilter === "overdue" && !isOverdue) return false;
             if (state.taskStatusFilter === "completed" && st !== "completed") return false;
             if (state.taskStatusFilter === "missed" && st !== "missed") return false;
@@ -1351,6 +1482,7 @@
         else if (sortBy === "due") list.sort(function (a, b) { return (a.due_date || "9999").localeCompare(b.due_date || "9999"); });
         else list.sort(function (a, b) { return (b.created_at || 0) - (a.created_at || 0); });
 
+        renderPlan();
         var container = document.getElementById("task-list");
         clearEl(container);
         if (list.length === 0) {
@@ -1404,11 +1536,13 @@
               type: "button",
               text: "Delete Permanently",
               onClick: function () {
-                dbDelete("tasks", t.id).then(function () {
+                ask("Permanently delete “" + t.title + "”?", function () {
+dbDelete("tasks", t.id).then(function () {
                   state.tasks = state.tasks.filter(function (x) { return x.id !== t.id; });
                   toast("Permanently deleted.");
                   renderAll();
                 });
+});
               }
             }));
           } else {
@@ -1424,6 +1558,10 @@
               }));
             }
             if (st === "active") {
+              actions.appendChild(el("button", { className: "btn btn-sm", type: "button", text: t.planned_for === today ? "Unplan" : "Plan today", onClick: function () {
+                t.planned_for = t.planned_for === today ? null : today;
+                dbPut("tasks", t).then(renderAll);
+              } }));
               actions.appendChild(el("button", {
                 className: "btn btn-sm btn-primary",
                 type: "button",
@@ -1472,11 +1610,13 @@
                     renderAll();
                   });
                 } else {
-                  dbDelete("tasks", t.id).then(function () {
+                  ask("Delete “" + t.title + "”?", function () {
+dbDelete("tasks", t.id).then(function () {
                     state.tasks = state.tasks.filter(function (x) { return x.id !== t.id; });
                     toast("Task deleted.");
                     renderAll();
                   });
+});
                 }
               }
             }));
@@ -1527,9 +1667,9 @@
               el("button", {
                 className: "btn btn-sm",
                 type: "button",
-                text: state.timer.running ? ("Break Seal · " + formatTime(state.timer.remainingSec)) : "Unlock",
+                text: inSession() ? "Break Seal" : "Unlock",
                 onClick: function () {
-                  if (state.timer.running) {
+                  if (inSession()) {
                     state.pendingBreakSealId = th.id;
                     document.getElementById("break-seal-input").value = "";
                     openModal("modal-break-seal");
@@ -1552,35 +1692,13 @@
                   className: "btn btn-sm btn-primary",
                   type: "button",
                   text: "To Task",
-                  onClick: function () {
-                    var newTask = {
-                      id: uid(),
-                      profile_id: state.activeProfile.id,
-                      track_id: th.track_id || null,
-                      title: th.content,
-                      description: "",
-                      tags: th.tags || [],
-                      color: COLORS[0],
-                      priority: "medium",
-                      status: "active",
-                      completed: false,
-                      archived: false,
-                      estimated_pomodoros: 1,
-                      completed_pomodoros: 0,
-                      created_at: Date.now()
-                    };
-                    th.state = "converted";
-                    th.converted_task_id = newTask.id;
-                    Promise.all([dbPut("tasks", newTask), dbPut("thoughts", th)]).then(function () {
-                      state.tasks.push(newTask);
-                      toast("Converted to task.");
-                      renderAll();
-                    });
-                  }
+                  onClick: function () { convertThought(th); }
                 }),
                 el("button", { className: "btn btn-sm", type: "button", text: "Archive", onClick: function () { th.state = "archived"; dbPut("thoughts", th).then(renderAll); } }),
                 el("button", { className: "btn btn-sm btn-danger", type: "button", text: "Discard", onClick: function () {
-                  dbDelete("thoughts", th.id).then(function () { state.thoughts = state.thoughts.filter(function (x) { return x.id !== th.id; }); renderAll(); });
+                  ask("Discard this thought for good?", function () {
+                    dbDelete("thoughts", th.id).then(function () { state.thoughts = state.thoughts.filter(function (x) { return x.id !== th.id; }); renderAll(); });
+                  }, "Discard");
                 } })
               ])
             ]));
@@ -1604,8 +1722,8 @@
         var set = {};
         keys.forEach(function (k) { set[k] = true; });
         var cur = 0;
-        var ptr = set[dateKey(Date.now())] ? Date.now() : (set[dateKey(Date.now() - 86400000)] ? Date.now() - 86400000 : 0);
-        while (ptr && set[dateKey(ptr)]) { cur += 1; ptr -= 86400000; }
+        var ptr = set[dateKey(Date.now())] ? Date.now() : (set[dateKey(daysAgo(1))] ? daysAgo(1) : 0);
+        while (ptr && set[dateKey(ptr)]) { cur += 1; var prev = new Date(ptr); prev.setDate(prev.getDate() - 1); ptr = prev.getTime(); }
         return { current: cur, best: best };
       }
 
@@ -1746,7 +1864,7 @@
         // Daily bar chart
         var dailyItems = [];
         for (var i = 6; i >= 0; i--) {
-          var ts = now - i * 86400000;
+          var ts = daysAgo(i);
           dailyItems.push({ label: new Date(ts).toLocaleDateString(undefined, { weekday: "short" }), value: dailyMins[dateKey(ts)] || 0 });
         }
         renderBarChart("chart-daily", dailyItems, accent);
@@ -1890,12 +2008,18 @@
                 renderSwatches("track-color-swatches", state.trackFormColor, pickColor);
               } }),
               el("button", { className: "btn btn-sm btn-danger", type: "button", text: "Delete", onClick: function () {
-                dbDelete("tracks", t.id).then(function () {
-                  state.tracks = state.tracks.filter(function (x) { return x.id !== t.id; });
-                  if (state.historyTrackFilter === t.id) state.historyTrackFilter = "all";
-                  if (state.selectedTrackId === t.id) state.selectedTrackId = "";
-                  renderTracksCRUD();
-                  renderAll();
+                ask("Delete track “" + t.name + "”? Its tasks, thoughts and history move to No track.", function () {
+                  var ops = [dbDelete("tracks", t.id)];
+                  ["tasks", "thoughts", "sessions"].forEach(function (name) {
+                    state[name].forEach(function (x) { if (x.track_id === t.id) { x.track_id = null; ops.push(dbPut(name, x)); } });
+                  });
+                  Promise.all(ops).then(function () {
+                    state.tracks = state.tracks.filter(function (x) { return x.id !== t.id; });
+                    if (state.historyTrackFilter === t.id) state.historyTrackFilter = "all";
+                    if (state.selectedTrackId === t.id) state.selectedTrackId = "";
+                    renderTracksCRUD();
+                    renderAll();
+                  });
                 });
               } })
             ])
@@ -1932,11 +2056,13 @@
                 document.getElementById("preset-form-submit").textContent = "Update Preset";
               } }),
               el("button", { className: "btn btn-sm btn-danger", type: "button", text: "Delete", onClick: function () {
-                dbDelete("presets", p.id).then(function () {
+                ask("Delete preset “" + p.name + "”?", function () {
+dbDelete("presets", p.id).then(function () {
                   state.presets = state.presets.filter(function (x) { return x.id !== p.id; });
                   renderPresetsCRUD();
                   renderPresetBar();
                 });
+});
               } })
             ])
           ]));
@@ -1968,14 +2094,24 @@
             el("div", { style: "font-weight:600;", text: p.name + (isCur ? " (Active)" : "") }),
             el("div", { style: "display:flex;gap:6px;" }, [
               !isCur ? el("button", { className: "btn btn-sm btn-primary", type: "button", text: "Switch", onClick: function () {
+                if (busy()) return;
+                state.linkedTaskId = ""; state.selectedTrackId = "";
                 state.activeProfile = p;
                 loadProfile(p.id).then(function () { renderProfilesModal(); toast("Switched to " + p.name); });
               } }) : null,
               state.profiles.length > 1 ? el("button", { className: "btn btn-sm btn-danger", type: "button", text: "Delete", onClick: function () {
-                dbDelete("profiles", p.id).then(function () {
-                  state.profiles = state.profiles.filter(function (x) { return x.id !== p.id; });
-                  if (isCur) { state.activeProfile = state.profiles[0]; return loadProfile(state.activeProfile.id); }
-                }).then(renderProfilesModal);
+                if (isCur && busy()) return;
+                ask("Delete profile “" + p.name + "” and all its data? This can’t be undone.", function () {
+                  var names = STORES.slice(1);
+                  Promise.all(names.map(function (n) { return dbGetByProfile(n, p.id); })).then(function (all) {
+                    var ops = [dbDelete("profiles", p.id)];
+                    all.forEach(function (items, i) { items.forEach(function (x) { ops.push(dbDelete(names[i], x.id)); }); });
+                    return Promise.all(ops);
+                  }).then(function () {
+                    state.profiles = state.profiles.filter(function (x) { return x.id !== p.id; });
+                    if (isCur) { state.activeProfile = state.profiles[0]; return loadProfile(state.activeProfile.id); }
+                  }).then(renderProfilesModal);
+                });
               } }) : null
             ])
           ]));
@@ -1995,14 +2131,14 @@
       /* -------------------- EVENTS -------------------- */
       document.querySelectorAll(".nav-btn").forEach(function (b) { b.addEventListener("click", function () { switchView(b.getAttribute("data-view")); }); });
       document.querySelectorAll("[data-close]").forEach(function (b) { b.addEventListener("click", function () { closeModal(b.getAttribute("data-close")); }); });
-      document.querySelectorAll(".mode-tab").forEach(function (tab) { tab.addEventListener("click", function () { setTimerMode(tab.getAttribute("data-mode")); }); });
+      document.querySelectorAll(".mode-tab").forEach(function (tab) { tab.addEventListener("click", function () { var m = tab.getAttribute("data-mode"); if (m === state.timer.mode) return; leaveSession(); setTimerMode(m); renderVault(); }); });
       document.querySelectorAll("#task-status-tabs .chip").forEach(function (c) {
         c.addEventListener("click", function () { state.taskStatusFilter = c.getAttribute("data-status"); renderTasks(); });
       });
 
       document.getElementById("timer-start-btn").addEventListener("click", toggleStartPause);
       document.getElementById("timer-reset-btn").addEventListener("click", resetTimer);
-      document.getElementById("timer-skip-btn").addEventListener("click", function () { setTimerMode("focus"); });
+      document.getElementById("timer-skip-btn").addEventListener("click", function () { leaveSession(); setTimerMode("focus"); });
       document.getElementById("timer-test-sound-btn").addEventListener("click", playChime);
       document.getElementById("open-presets-btn").addEventListener("click", openPresetsModal);
       document.getElementById("focus-manage-tracks-btn").addEventListener("click", openTracksModal);
@@ -2010,11 +2146,12 @@
       document.getElementById("new-task-btn").addEventListener("click", function () { openTaskModal(null); });
       document.getElementById("open-profiles-btn").addEventListener("click", function () { renderProfilesModal(); openModal("modal-profiles"); });
 
-      document.getElementById("focus-track-select").addEventListener("change", function (e) { state.selectedTrackId = e.target.value; });
+      document.getElementById("focus-track-select").addEventListener("change", function (e) { state.selectedTrackId = e.target.value; saveTimer(); });
       document.getElementById("focus-task-select").addEventListener("change", function (e) {
         state.linkedTaskId = e.target.value;
         var tk = state.tasks.find(function (x) { return x.id === state.linkedTaskId; });
         if (tk && tk.track_id) { state.selectedTrackId = tk.track_id; document.getElementById("focus-track-select").value = tk.track_id; }
+        saveTimer();
       });
 
       document.getElementById("theme-toggle-btn").addEventListener("click", function () {
@@ -2044,7 +2181,7 @@
         var th = {
           id: uid(),
           profile_id: state.activeProfile.id,
-          session_id: state.timer.running ? state.timer.sessionId : null,
+          session_id: state.timer.sessionId,
           track_id: state.selectedTrackId || null,
           content: txt,
           tags: Object.keys(state.dumpTags).filter(function (k) { return state.dumpTags[k]; }),
@@ -2072,7 +2209,7 @@
         document.getElementById("vault-tab-" + tab).addEventListener("click", function () { state.vaultTab = tab; renderVault(); });
       });
       document.getElementById("vault-unlock-all-btn").addEventListener("click", function () {
-        if (state.timer.running) return toast("Finish your active focus session first.");
+        if (inSession()) return toast("Finish or reset your focus session first.");
         unlockSessionThoughts().then(function () { toast("Unlocked thoughts for review."); renderAll(); });
       });
       document.getElementById("break-seal-confirm-btn").addEventListener("click", function () {
@@ -2085,8 +2222,8 @@
         document.getElementById(id).addEventListener("input", renderTasks);
       });
 
-      document.getElementById("cal-prev-btn").addEventListener("click", function () { state.calDate.setMonth(state.calDate.getMonth() - 1); renderHistory(); });
-      document.getElementById("cal-next-btn").addEventListener("click", function () { state.calDate.setMonth(state.calDate.getMonth() + 1); renderHistory(); });
+      document.getElementById("cal-prev-btn").addEventListener("click", function () { state.calDate.setDate(1); state.calDate.setMonth(state.calDate.getMonth() - 1); renderHistory(); });
+      document.getElementById("cal-next-btn").addEventListener("click", function () { state.calDate.setDate(1); state.calDate.setMonth(state.calDate.getMonth() + 1); renderHistory(); });
       document.getElementById("streak-min-input").addEventListener("change", function (e) {
         state.activeProfile.streak_min_minutes = Math.max(5, Math.min(240, parseInt(e.target.value, 10) || 25));
         dbPut("profiles", state.activeProfile).then(renderHistory);
@@ -2120,6 +2257,7 @@
       });
 
       document.getElementById("preset-apply-btn").addEventListener("click", function () {
+        leaveSession();
         state.timer.focus = Math.max(1, parseInt(document.getElementById("preset-focus").value, 10) || 25);
         state.timer.short_break = Math.max(1, parseInt(document.getElementById("preset-short").value, 10) || 5);
         state.timer.long_break = Math.max(1, parseInt(document.getElementById("preset-long").value, 10) || 15);
@@ -2176,7 +2314,8 @@
           archived_at: existing ? (existing.archived_at || null) : null,
           missed_at: existing ? (existing.missed_at || null) : null,
           completed_at: existing ? (existing.completed_at || null) : null,
-          created_at: existing ? existing.created_at : Date.now()
+          created_at: existing ? existing.created_at : Date.now(),
+          planned_for: existing ? (existing.planned_for || null) : null
         };
         dbPut("tasks", t).then(function () {
           if (existing) state.tasks = state.tasks.map(function (x) { return x.id === id ? t : x; });
@@ -2190,7 +2329,8 @@
       document.getElementById("profile-create-form").addEventListener("submit", function (e) {
         e.preventDefault();
         var name = document.getElementById("profile-new-name").value.trim();
-        if (!name) return;
+        if (!name || busy()) return;
+        state.linkedTaskId = ""; state.selectedTrackId = "";
         var p = { id: uid(), name: name, streak_min_minutes: 25, created_at: Date.now() };
         dbPut("profiles", p).then(function () {
           state.profiles.push(p);
@@ -2213,7 +2353,7 @@
       });
       document.getElementById("import-json-input").addEventListener("change", function (e) {
         var file = e.target.files[0];
-        if (!file) return;
+        if (!file || busy()) { e.target.value = ""; return; }
         file.text().then(function (txt) {
           var data = JSON.parse(txt);
           var ops = [];
@@ -2228,12 +2368,15 @@
       });
 
       document.getElementById("reset-profile-btn").addEventListener("click", function () {
+        if (busy()) return;
+        ask("Reset this profile? All its tasks, history and thoughts will be erased.", function () {
         var pid = state.activeProfile.id;
         var ops = [];
         ["tracks", "presets", "tasks", "sessions", "thoughts"].forEach(function (s) {
           state[s].forEach(function (item) { ops.push(dbDelete(s, item.id)); });
         });
         Promise.all(ops).then(function () { return loadProfile(pid); }).then(function () { toast("Profile reset."); });
+        }, "Reset");
       });
 
       document.getElementById("load-sample-btn").addEventListener("click", function () {
@@ -2241,7 +2384,7 @@
         var study = state.tracks[0];
         var writing = state.tracks[1] || study;
         var now = Date.now();
-        var yest = dateKey(now - 86400000);
+        var yest = dateKey(daysAgo(1));
         var today = dateKey(now);
         var ops = [
           dbPut("tasks", { id: uid(), profile_id: pid, track_id: study.id, title: "Finish Chapter 4 problem set", description: "Due yesterday", tags: ["exam"], color: study.color, priority: "high", status: "active", completed: false, archived: false, due_date: yest, estimated_pomodoros: 3, completed_pomodoros: 1, created_at: now - 172800000 }),
@@ -2258,6 +2401,10 @@
         Promise.all(ops).then(function () { closeModal("modal-profiles"); return loadProfile(pid); }).then(function () { toast("Sample data loaded."); });
       });
 
+      document.getElementById("wrap-done").addEventListener("click", function () { closeModal("modal-wrap"); });
+      document.getElementById("confirm-no").addEventListener("click", function () { closeModal("modal-confirm"); });
+      document.getElementById("confirm-yes").addEventListener("click", function () { closeModal("modal-confirm"); if (confirmAction) confirmAction(); confirmAction = null; });
+
       /* -------------------- BOOT -------------------- */
       function boot() {
         document.documentElement.classList.toggle("light", state.theme === "light");
@@ -2271,9 +2418,12 @@
           return profiles;
         }).then(function (profiles) {
           state.profiles = profiles;
+          restoreTimer(profiles);
           var savedId = localStorage.getItem("lockbox_active_profile");
           state.activeProfile = profiles.find(function (p) { return p.id === savedId; }) || profiles[0];
-          return loadProfile(state.activeProfile.id);
+          return loadProfile(state.activeProfile.id).then(function () {
+            if (state.timer.running) { state.timer.intervalId = setInterval(onTimerTick, 250); onTimerTick(); }
+          });
         });
       }
 
