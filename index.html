@@ -148,6 +148,22 @@
       padding: 4px 6px;
     }
     .storage-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); flex-shrink: 0; }
+    .storage-dot.warn { background: var(--warning); }
+    .backup-nudge {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      font-size: 11px;
+      color: #fbbf24;
+    }
+    html.light .backup-nudge { color: #b45309; }
+    .backup-nudge.show { display: flex; }
+
     .footer-actions { display: flex; gap: 6px; }
     .icon-btn {
       flex: 1;
@@ -270,9 +286,56 @@
     .chip:hover { color: var(--text); border-color: var(--accent); }
     .chip.active { background: rgba(99, 102, 241, 0.14); border-color: var(--accent); color: var(--text); }
 
+    .ambient-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .ambient-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ambient-slider { width: 88px; accent-color: var(--accent); cursor: pointer; }
+
     .dump-bar { display: flex; flex-direction: column; gap: 10px; }
     .dump-row { display: flex; gap: 8px; }
     .tag-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    /* First-Step Launcher & Tab-Pacer */
+    .starter-timer {
+      font-size: 32px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      text-align: center;
+      margin: 8px 0;
+    }
+    .pacer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .pacer-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .pacer-item.due {
+      border-color: var(--warning);
+      background: rgba(245, 158, 11, 0.08);
+    }
+    .pacer-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-weight: 600; }
+    .pacer-countdown { font-variant-numeric: tabular-nums; color: var(--text-muted); font-size: 11.5px; }
 
     /* Tasks */
     .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
@@ -311,8 +374,10 @@
     }
     .pill-overdue { background: rgba(239, 68, 68, 0.16); color: #f87171; }
     .pill-missed { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .pill-shield { background: rgba(6, 182, 212, 0.16); color: #22d3ee; }
     html.light .pill-overdue { color: #dc2626; }
     html.light .pill-missed { color: #b45309; }
+    html.light .pill-shield { color: #0891b2; }
     .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
     .task-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .note-banner {
@@ -324,6 +389,17 @@
       padding: 8px 12px;
       margin-bottom: 14px;
     }
+    .triage-banner {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .triage-banner.show { display: flex; }
 
     /* Vault */
     .sub-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
@@ -376,6 +452,10 @@
     }
     .cal-cell.empty { border-color: transparent; cursor: default; }
     .cal-cell.selected { outline: 2px solid var(--accent); }
+    .cal-cell.shielded {
+      border: 1.5px dashed #06b6d4;
+      background: rgba(6, 182, 212, 0.14);
+    }
 
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; }
@@ -454,7 +534,7 @@
       .nav { flex-direction: row; flex-wrap: wrap; }
       .nav-btn { width: auto; flex: 1; min-width: 110px; justify-content: center; }
       .main { padding: 18px 14px 64px; }
-      .selector-grid, .charts-grid, .form-grid-2 { grid-template-columns: 1fr; }
+      .selector-grid, .charts-grid, .form-grid-2, .pacer-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -492,8 +572,12 @@
       </nav>
 
       <div class="sidebar-footer">
+        <div class="backup-nudge" id="backup-nudge">
+          <span id="backup-nudge-text">Backup overdue</span>
+          <button class="btn btn-sm" id="backup-nudge-btn" type="button" style="padding:2px 7px;font-size:11px;">Export</button>
+        </div>
         <div class="storage-badge">
-          <span class="storage-dot"></span>
+          <span class="storage-dot" id="storage-dot"></span>
           <span id="storage-label">Stored locally on this device</span>
         </div>
         <div class="footer-actions">
@@ -542,6 +626,64 @@
             </div>
 
             <div class="preset-bar" id="focus-preset-bar"></div>
+
+            <!-- 6. Focus Soundscapes & Ambient Generator -->
+            <div class="ambient-bar">
+              <div class="ambient-controls">
+                <span style="font-weight:600;color:var(--text);">Ambient:</span>
+                <button class="chip active" data-ambient="off" type="button">Off</button>
+                <button class="chip" data-ambient="brown" type="button">Brown Noise</button>
+                <button class="chip" data-ambient="rain" type="button">Soft Rain</button>
+              </div>
+              <div class="ambient-controls">
+                <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+                  <input type="checkbox" id="ambient-autopause" style="accent-color:var(--accent);" />
+                  <span>Pause on break/pause</span>
+                </label>
+                <input class="ambient-slider" id="ambient-volume" type="range" min="0" max="1" step="0.05" value="0.25" title="Ambient volume" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 1. First-Step Inertia Launcher -->
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="label" style="margin:0;">Stuck? First-Step Launcher</span>
+              <div style="display:flex;gap:4px;" id="starter-dur-chips">
+                <button class="chip active" data-mins="2" type="button">2m</button>
+                <button class="chip" data-mins="5" type="button">5m</button>
+                <button class="chip" data-mins="10" type="button">10m</button>
+              </div>
+            </div>
+            <div id="starter-setup" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+              <div class="form-grid-2">
+                <input class="input" id="starter-avoided" type="text" placeholder="What are you avoiding?" />
+                <input class="input" id="starter-step" type="text" placeholder="Tiniest physical first step..." />
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div class="tag-row" id="starter-recent"></div>
+                <button class="btn btn-primary btn-sm" id="starter-launch-btn" type="button">Launch First Step</button>
+              </div>
+            </div>
+            <div id="starter-active" style="display:none;margin-top:10px;text-align:center;">
+              <div id="starter-active-label" style="font-size:13px;font-weight:600;"></div>
+              <div class="starter-timer" id="starter-timer-display">02:00</div>
+              <div id="starter-phase-meta" style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px;">Just start small.</div>
+              <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" id="starter-flow-btn" type="button" style="display:none;">I’m in flow — keep going</button>
+                <button class="btn btn-sm" id="starter-done-btn" type="button">Done for now</button>
+                <button class="btn btn-sm btn-danger" id="starter-cancel-btn" type="button">Cancel</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Quiet Tab-Pacer -->
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="label" style="margin:0;">Quiet Tab-Pacer (Independent Breaks)</span>
+              <span style="font-size:11.5px;color:var(--text-muted);" id="pacer-summary">0 taken · 0 skipped</span>
+            </div>
+            <div class="pacer-grid" id="pacer-grid"></div>
           </div>
 
           <div class="card dump-bar">
@@ -574,6 +716,18 @@
             <button class="btn" id="tasks-manage-tracks-btn" type="button">Manage Tracks</button>
             <button class="btn btn-primary" id="new-task-btn" type="button">+ New Task</button>
           </div>
+        </div>
+
+        <!-- 4. Roll-Over Triage Banner -->
+        <div class="triage-banner" id="triage-banner">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:13.5px;color:#fbbf24;">Daily Roll-Over Triage</strong>
+              <span style="font-size:12px;color:var(--text-muted);margin-left:6px;">Unfinished tasks from earlier days — decide quickly with zero guilt.</span>
+            </div>
+            <button class="btn btn-sm" id="triage-dismiss-btn" type="button">Dismiss for today</button>
+          </div>
+          <div id="triage-list" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
 
         <div class="note-banner">
@@ -664,7 +818,12 @@
           <div class="card">
             <div class="label">Current Streak</div>
             <div class="kpi-val" id="kpi-streak">0d</div>
-            <div class="kpi-sub" id="kpi-best">Best streak: 0d</div>
+            <div class="kpi-sub" id="kpi-best">Best: 0d · Tokens: 0</div>
+          </div>
+          <div class="card">
+            <div class="label">Momentum &amp; Breaks</div>
+            <div class="kpi-val" id="kpi-starters">0</div>
+            <div class="kpi-sub" id="kpi-breaks">0% flow · 0/0 breaks</div>
           </div>
           <div class="card">
             <div class="label">Thoughts</div>
@@ -705,7 +864,7 @@
 
         <div class="charts-grid">
           <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
               <span class="label" style="margin:0;" id="cal-month-label">Month</span>
               <div style="display:flex;gap:4px;">
                 <button class="btn btn-sm" id="cal-prev-btn" type="button">&#8249;</button>
@@ -715,7 +874,10 @@
             <div class="cal-grid" id="cal-grid"></div>
           </div>
           <div class="card">
-            <div class="label" id="day-detail-title">Selected Day</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <div class="label" id="day-detail-title" style="margin:0;">Selected Day</div>
+              <button class="btn btn-sm" id="shield-day-btn" type="button" style="display:none;">Use Grace Token</button>
+            </div>
             <div id="day-detail-list" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
           </div>
         </div>
@@ -752,6 +914,15 @@
         <input class="input" id="profile-new-name" type="text" placeholder="New profile name..." required />
         <button class="btn btn-primary" type="submit">Add</button>
       </form>
+      <!-- 5. Storage Health -->
+      <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:6px;">
+        <div class="label" style="margin:0;">Storage Health</div>
+        <div class="list-row" style="font-size:12px;">
+          <span id="storage-health-counts">0 records</span>
+          <span id="storage-health-size" style="color:var(--text-muted);">0 KB</span>
+        </div>
+        <div id="storage-health-backup" style="font-size:11.5px;color:var(--text-muted);">Last backup: Never</div>
+      </div>
       <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
         <div class="label" style="margin:0;">Backup &amp; Restore</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -928,9 +1099,9 @@
       "use strict";
 
       var COLORS = ["#3b82f6", "#a855f7", "#10b981", "#f59e0b", "#ef4444", "#06b6d4", "#6366f1", "#64748b"];
-      var STORES = ["profiles", "tracks", "presets", "tasks", "sessions", "thoughts"];
+      var STORES = ["profiles", "tracks", "presets", "tasks", "sessions", "thoughts", "starters", "break_logs"];
       var DB_NAME = "lockbox_focus_db";
-      var DB_VERSION = 4;
+      var DB_VERSION = 5;
       var LS_PREFIX = "lockbox_fb_";
 
       function uid() {
@@ -985,7 +1156,7 @@
         return t.completed ? "completed" : "active";
       }
 
-      /* -------------------- STORAGE (IDB v4 + localStorage fallback) -------------------- */
+      /* -------------------- STORAGE (IDB v5 + localStorage fallback) -------------------- */
       var db = null;
       var useFallback = false;
 
@@ -1065,9 +1236,7 @@
 
       /* -------------------- HELPERS -------------------- */
       function daysAgo(n) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.getTime(); }
-
       function inSession() { return state.timer.mode === "focus" && !!state.timer.startedAt; }
-
       function busy() {
         if (state.timer.startedAt) toast("Finish or reset the current session first.");
         return !!state.timer.startedAt;
@@ -1099,7 +1268,6 @@
         } catch (e) {}
       }
 
-      /* Log a part-finished session before leaving it */
       function leaveSession() {
         var t = state.timer;
         if (t.running) t.remainingSec = Math.max(0, (t.endTs - Date.now()) / 1000);
@@ -1166,8 +1334,11 @@
           (pe ? " Finished tasks have taken " + (pa / pe).toFixed(1) + "× their estimates." : "");
       }
 
-      /* -------------------- WEB AUDIO -------------------- */
+      /* -------------------- WEB AUDIO & AMBIENT GENERATOR (#6) -------------------- */
       var audioCtx = null;
+      var ambientNode = null;
+      var ambientGain = null;
+
       function unlockAudio() {
         try {
           var C = window.AudioContext || window.webkitAudioContext;
@@ -1199,6 +1370,77 @@
         } catch (e) {}
       }
 
+      function stopAmbient() {
+        if (ambientNode) {
+          try { ambientNode.stop(); ambientNode.disconnect(); } catch (e) {}
+          ambientNode = null;
+        }
+        if (ambientGain) {
+          try { ambientGain.disconnect(); } catch (e) {}
+          ambientGain = null;
+        }
+      }
+
+      function syncAmbient() {
+        var shouldPlay = state.ambientMode !== "off" && state.soundOn;
+        if (shouldPlay && state.ambientAutoPause && (!state.timer.running || state.timer.mode !== "focus")) {
+          shouldPlay = false;
+        }
+        if (!shouldPlay) {
+          stopAmbient();
+          return;
+        }
+        if (ambientNode && ambientGain) {
+          ambientGain.gain.value = state.ambientVolume * (state.ambientMode === "brown" ? 0.25 : 0.14);
+          return;
+        }
+        try {
+          unlockAudio();
+          var ctx = audioCtx;
+          if (!ctx) return;
+          var bufferSize = ctx.sampleRate * 2;
+          var buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          var data = buffer.getChannelData(0);
+          var lastOut = 0;
+          if (state.ambientMode === "brown") {
+            for (var i = 0; i < bufferSize; i++) {
+              var white = Math.random() * 2 - 1;
+              data[i] = (lastOut + (0.02 * white)) / 1.02;
+              lastOut = data[i];
+              data[i] *= 3.2;
+            }
+          } else {
+            // Soft rain (filtered pink-ish noise)
+            for (var j = 0; j < bufferSize; j++) {
+              data[j] = (Math.random() * 2 - 1) * 0.5;
+            }
+          }
+          var src = ctx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = true;
+
+          var filter = ctx.createBiquadFilter();
+          if (state.ambientMode === "brown") {
+            filter.type = "lowpass";
+            filter.frequency.value = 380;
+          } else {
+            filter.type = "bandpass";
+            filter.frequency.value = 1100;
+            filter.Q.value = 0.6;
+          }
+
+          var gain = ctx.createGain();
+          gain.gain.value = state.ambientVolume * (state.ambientMode === "brown" ? 0.25 : 0.14);
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          src.start();
+          ambientNode = src;
+          ambientGain = gain;
+        } catch (e) {}
+      }
+
       /* -------------------- STATE -------------------- */
       var state = {
         view: "focus",
@@ -1206,6 +1448,9 @@
         taskStatusFilter: "active",
         soundOn: localStorage.getItem("lockbox_sound") !== "off",
         theme: localStorage.getItem("lockbox_theme") || "dark",
+        ambientMode: "off",
+        ambientVolume: parseFloat(localStorage.getItem("lockbox_ambient_vol") || "0.25"),
+        ambientAutoPause: localStorage.getItem("lockbox_ambient_auto") === "on",
         profiles: [],
         activeProfile: null,
         tracks: [],
@@ -1213,6 +1458,8 @@
         tasks: [],
         sessions: [],
         thoughts: [],
+        starters: [],
+        breakLogs: [],
         selectedTrackId: "",
         linkedTaskId: "",
         historyTrackFilter: "all",
@@ -1236,6 +1483,22 @@
           sessionId: null,
           startedAt: null,
           intervalId: null
+        },
+        starter: {
+          selectedMins: 2,
+          active: false,
+          phase: "countdown", // countdown | prompt | flow
+          avoided: "",
+          step: "",
+          plannedSec: 120,
+          endTs: 0,
+          flowStartTs: 0,
+          intervalId: null
+        },
+        pacer: {
+          eye: { label: "Eye Rest", mins: 20, enabled: false, dueAt: 0, overdue: false },
+          water: { label: "Water", mins: 45, enabled: false, dueAt: 0, overdue: false },
+          stretch: { label: "Stretch", mins: 60, enabled: false, dueAt: 0, overdue: false }
         }
       };
 
@@ -1267,7 +1530,9 @@
             dbGetByProfile("presets", profileId),
             dbGetByProfile("tasks", profileId),
             dbGetByProfile("sessions", profileId),
-            dbGetByProfile("thoughts", profileId)
+            dbGetByProfile("thoughts", profileId),
+            dbGetByProfile("starters", profileId),
+            dbGetByProfile("break_logs", profileId)
           ]);
         }).then(function (res) {
           state.tracks = res[0];
@@ -1275,6 +1540,8 @@
           state.tasks = res[2];
           state.sessions = res[3].sort(function (a, b) { return b.started_at - a.started_at; });
           state.thoughts = res[4].sort(function (a, b) { return b.created_at - a.created_at; });
+          state.starters = res[5].sort(function (a, b) { return b.created_at - a.created_at; });
+          state.breakLogs = res[6].sort(function (a, b) { return b.created_at - a.created_at; });
           if (state.historyTrackFilter !== "all" && !state.tracks.some(function (t) { return t.id === state.historyTrackFilter; })) {
             state.historyTrackFilter = "all";
           }
@@ -1297,6 +1564,7 @@
         state.timer.startedAt = null;
         state.timer.sessionId = null;
         renderTimer();
+        syncAmbient();
       }
 
       function logSession(status) {
@@ -1371,6 +1639,7 @@
           renderTimer();
           renderVault();
         }
+        syncAmbient();
       }
 
       function resetTimer() {
@@ -1378,6 +1647,162 @@
         setTimerMode(state.timer.mode);
         renderVault();
       }
+
+      /* -------------------- FIRST-STEP LAUNCHER (#1) -------------------- */
+      function stopStarterInterval() {
+        if (state.starter.intervalId) { clearInterval(state.starter.intervalId); state.starter.intervalId = null; }
+      }
+
+      function renderStarter() {
+        document.querySelectorAll("#starter-dur-chips .chip").forEach(function (c) {
+          c.classList.toggle("active", parseInt(c.getAttribute("data-mins"), 10) === state.starter.selectedMins);
+        });
+        var setup = document.getElementById("starter-setup");
+        var active = document.getElementById("starter-active");
+        if (!state.starter.active) {
+          setup.style.display = "flex";
+          active.style.display = "none";
+          var rec = document.getElementById("starter-recent");
+          clearEl(rec);
+          var seen = {};
+          state.starters.forEach(function (st) {
+            if (!st.first_step || seen[st.first_step] || Object.keys(seen).length >= 3) return;
+            seen[st.first_step] = true;
+            rec.appendChild(el("button", {
+              className: "chip",
+              type: "button",
+              text: "↺ " + (st.first_step.length > 24 ? st.first_step.slice(0, 24) + "…" : st.first_step),
+              onClick: function () {
+                document.getElementById("starter-avoided").value = st.avoided_task || "";
+                document.getElementById("starter-step").value = st.first_step;
+              }
+            }));
+          });
+          return;
+        }
+        setup.style.display = "none";
+        active.style.display = "block";
+        document.getElementById("starter-active-label").textContent = state.starter.step || state.starter.avoided || "First step";
+        var disp = document.getElementById("starter-timer-display");
+        var meta = document.getElementById("starter-phase-meta");
+        var flowBtn = document.getElementById("starter-flow-btn");
+        if (state.starter.phase === "countdown") {
+          disp.textContent = formatTime((state.starter.endTs - Date.now()) / 1000);
+          meta.textContent = "Just start small. Stop or keep going when the timer ends.";
+          flowBtn.style.display = "none";
+        } else if (state.starter.phase === "prompt") {
+          disp.textContent = "00:00";
+          meta.textContent = "Starter complete! Want to keep riding the momentum?";
+          flowBtn.style.display = "inline-flex";
+        } else {
+          disp.textContent = "+" + formatTime((Date.now() - state.starter.flowStartTs) / 1000);
+          meta.textContent = "In flow — counting up total momentum time.";
+          flowBtn.style.display = "none";
+        }
+      }
+
+      function onStarterTick() {
+        if (!state.starter.active) { stopStarterInterval(); return; }
+        if (state.starter.phase === "countdown" && Date.now() >= state.starter.endTs) {
+          state.starter.phase = "prompt";
+          playChime();
+          notify("First step complete! Keep going or wrap up.");
+        }
+        renderStarter();
+      }
+
+      function finishStarter(continued) {
+        stopStarterInterval();
+        var totalSec = state.starter.plannedSec;
+        if (state.starter.phase === "flow") totalSec += Math.round((Date.now() - state.starter.flowStartTs) / 1000);
+        else if (state.starter.phase === "countdown") totalSec = Math.max(1, Math.round(state.starter.plannedSec - (state.starter.endTs - Date.now()) / 1000));
+        var rec = {
+          id: uid(),
+          profile_id: state.activeProfile.id,
+          avoided_task: state.starter.avoided,
+          first_step: state.starter.step,
+          planned_seconds: state.starter.plannedSec,
+          continued_into_flow: !!continued || state.starter.phase === "flow",
+          total_seconds: totalSec,
+          created_at: Date.now()
+        };
+        state.starter.active = false;
+        dbPut("starters", rec).then(function () {
+          state.starters.unshift(rec);
+          renderStarter();
+          if (state.view === "history") renderHistory();
+          toast("First-step win logged!");
+        });
+      }
+
+      /* -------------------- QUIET TAB-PACER (#3) -------------------- */
+      function renderPacer() {
+        var taken = state.breakLogs.filter(function (b) { return b.status === "taken"; }).length;
+        var skipped = state.breakLogs.filter(function (b) { return b.status === "skipped"; }).length;
+        document.getElementById("pacer-summary").textContent = taken + " taken · " + skipped + " skipped";
+        var grid = document.getElementById("pacer-grid");
+        clearEl(grid);
+        ["eye", "water", "stretch"].forEach(function (key) {
+          var p = state.pacer[key];
+          var remSec = p.enabled ? Math.max(0, (p.dueAt - Date.now()) / 1000) : p.mins * 60;
+          var item = el("div", { className: "pacer-item" + (p.overdue ? " due" : "") });
+          var toggle = el("input", {
+            type: "checkbox",
+            style: "accent-color:var(--accent);cursor:pointer;",
+            onChange: function () {
+              p.enabled = toggle.checked;
+              p.overdue = false;
+              p.dueAt = Date.now() + p.mins * 60000;
+              renderPacer();
+            }
+          });
+          toggle.checked = p.enabled;
+          item.appendChild(el("div", { className: "pacer-head" }, [
+            el("span", { text: p.label }),
+            toggle
+          ]));
+          item.appendChild(el("div", {
+            className: "pacer-countdown",
+            text: p.overdue ? "Due now!" : (p.enabled ? ("Next in " + formatTime(remSec)) : ("Every " + p.mins + "m"))
+          }));
+          if (p.overdue) {
+            item.appendChild(el("div", { style: "display:flex;gap:4px;flex-wrap:wrap;" }, [
+              el("button", { className: "btn btn-sm btn-primary", type: "button", text: "Took", style: "padding:3px 7px;font-size:11px;", onClick: function () { logBreak(key, "taken"); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Skip", style: "padding:3px 7px;font-size:11px;", onClick: function () { logBreak(key, "skipped"); } })
+            ]));
+          }
+          grid.appendChild(item);
+        });
+      }
+
+      function logBreak(type, status) {
+        var p = state.pacer[type];
+        p.overdue = false;
+        p.dueAt = Date.now() + p.mins * 60000;
+        var rec = { id: uid(), profile_id: state.activeProfile.id, type: type, status: status, created_at: Date.now() };
+        dbPut("break_logs", rec).then(function () {
+          state.breakLogs.unshift(rec);
+          renderPacer();
+          if (state.view === "history") renderHistory();
+          toast(p.label + (status === "taken" ? " logged!" : " skipped."));
+        });
+      }
+
+      setInterval(function () {
+        var changed = false;
+        ["eye", "water", "stretch"].forEach(function (k) {
+          var p = state.pacer[k];
+          if (p.enabled && !p.overdue && Date.now() >= p.dueAt) {
+            p.overdue = true;
+            playChime();
+            notify(p.label + " break is due.");
+            changed = true;
+          }
+        });
+        if (state.view === "focus" && (changed || state.pacer.eye.enabled || state.pacer.water.enabled || state.pacer.stretch.enabled)) {
+          renderPacer();
+        }
+      }, 1000);
 
       /* -------------------- RENDERING -------------------- */
       function getTrack(id) { return state.tracks.find(function (t) { return t.id === id; }) || null; }
@@ -1447,7 +1872,50 @@
         });
       }
 
+      /* -------------------- ROLL-OVER TRIAGE (#4) -------------------- */
+      function renderTriage() {
+        var today = dateKey(Date.now());
+        var banner = document.getElementById("triage-banner");
+        if (!state.activeProfile || state.activeProfile.last_triage_date === today) {
+          banner.classList.remove("show");
+          return;
+        }
+        var stale = state.tasks.filter(function (t) {
+          return !t.archived && taskStatus(t) === "active" && ((t.due_date && t.due_date < today) || (t.planned_for && t.planned_for < today));
+        });
+        if (stale.length === 0) {
+          banner.classList.remove("show");
+          return;
+        }
+        banner.classList.add("show");
+        var list = document.getElementById("triage-list");
+        clearEl(list);
+        stale.forEach(function (t) {
+          list.appendChild(el("div", { className: "list-row", style: "flex-wrap:wrap;" }, [
+            el("div", {}, [
+              el("strong", { text: t.title }),
+              el("span", { style: "font-size:11.5px;color:var(--text-muted);margin-left:8px;", text: t.due_date ? ("Due " + t.due_date) : ("Planned " + t.planned_for) })
+            ]),
+            el("div", { style: "display:flex;gap:6px;flex-wrap:wrap;" }, [
+              el("button", { className: "btn btn-sm btn-primary", type: "button", text: "Today", onClick: function () {
+                t.due_date = today; t.planned_for = today;
+                dbPut("tasks", t).then(function () { toast("Moved to today."); renderAll(); });
+              } }),
+              el("button", { className: "btn btn-sm btn-warn", type: "button", text: "Missed", onClick: function () {
+                t.status = "missed"; t.completed = false; t.missed_at = Date.now();
+                dbPut("tasks", t).then(function () { toast("Marked missed."); renderAll(); });
+              } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Archive", onClick: function () {
+                t.archived = true; t.archived_at = Date.now();
+                dbPut("tasks", t).then(function () { toast("Archived."); renderAll(); });
+              } })
+            ])
+          ]));
+        });
+      }
+
       function renderTasks() {
+        renderTriage();
         document.querySelectorAll("#task-status-tabs .chip").forEach(function (c) {
           c.classList.toggle("active", c.getAttribute("data-status") === state.taskStatusFilter);
         });
@@ -1537,12 +2005,12 @@
               text: "Delete Permanently",
               onClick: function () {
                 ask("Permanently delete “" + t.title + "”?", function () {
-dbDelete("tasks", t.id).then(function () {
-                  state.tasks = state.tasks.filter(function (x) { return x.id !== t.id; });
-                  toast("Permanently deleted.");
-                  renderAll();
+                  dbDelete("tasks", t.id).then(function () {
+                    state.tasks = state.tasks.filter(function (x) { return x.id !== t.id; });
+                    toast("Permanently deleted.");
+                    renderAll();
+                  });
                 });
-});
               }
             }));
           } else {
@@ -1611,12 +2079,12 @@ dbDelete("tasks", t.id).then(function () {
                   });
                 } else {
                   ask("Delete “" + t.title + "”?", function () {
-dbDelete("tasks", t.id).then(function () {
-                    state.tasks = state.tasks.filter(function (x) { return x.id !== t.id; });
-                    toast("Task deleted.");
-                    renderAll();
+                    dbDelete("tasks", t.id).then(function () {
+                      state.tasks = state.tasks.filter(function (x) { return x.id !== t.id; });
+                      toast("Task deleted.");
+                      renderAll();
+                    });
                   });
-});
                 }
               }
             }));
@@ -1711,20 +2179,28 @@ dbDelete("tasks", t.id).then(function () {
         });
       }
 
-      function computeStreaks(dailyMins, threshold) {
-        var keys = Object.keys(dailyMins).filter(function (k) { return dailyMins[k] >= threshold; }).sort();
-        if (keys.length === 0) return { current: 0, best: 0 };
+      /* -------------------- GRACE-DAY TOKENS & STREAKS (#2) -------------------- */
+      function computeStreaks(dailyMins, threshold, shieldDays) {
+        var set = {};
+        Object.keys(dailyMins).forEach(function (k) { if (dailyMins[k] >= threshold) set[k] = true; });
+        var rawKeys = Object.keys(set).sort();
+        (shieldDays || []).forEach(function (k) { set[k] = true; });
+        var keys = Object.keys(set).sort();
+
+        var earned = Math.floor(rawKeys.length / 7);
+        var used = (shieldDays || []).length;
+        var tokens = Math.max(0, Math.min(2, earned - used));
+
+        if (keys.length === 0) return { current: 0, best: 0, tokens: tokens, rawCount: rawKeys.length };
         var best = 1, run = 1;
         for (var i = 1; i < keys.length; i++) {
           var diff = Math.round((new Date(keys[i] + "T00:00:00") - new Date(keys[i - 1] + "T00:00:00")) / 86400000);
           if (diff === 1) { run += 1; if (run > best) best = run; } else run = 1;
         }
-        var set = {};
-        keys.forEach(function (k) { set[k] = true; });
         var cur = 0;
         var ptr = set[dateKey(Date.now())] ? Date.now() : (set[dateKey(daysAgo(1))] ? daysAgo(1) : 0);
         while (ptr && set[dateKey(ptr)]) { cur += 1; var prev = new Date(ptr); prev.setDate(prev.getDate() - 1); ptr = prev.getTime(); }
-        return { current: cur, best: best };
+        return { current: cur, best: best, tokens: tokens, rawCount: rawKeys.length };
       }
 
       function renderBarChart(containerId, items, color) {
@@ -1807,10 +2283,10 @@ dbDelete("tasks", t.id).then(function () {
         var completedSess = focusSessions.filter(function (s) { return s.status === "completed"; }).length;
         var sessRate = focusSessions.length ? Math.round((completedSess / focusSessions.length) * 100) : 0;
         var minStreak = (state.activeProfile && state.activeProfile.streak_min_minutes) || 25;
+        var shieldDays = (state.activeProfile && state.activeProfile.streak_shield_days) || [];
         document.getElementById("streak-min-input").value = minStreak;
-        var st = computeStreaks(dailyMins, minStreak);
+        var st = computeStreaks(dailyMins, minStreak, shieldDays);
 
-        // Task metrics INCLUDE archived tasks so cleaning the Tasks view never alters stats
         var denomTasks = scopedTasks.filter(function (t) {
           var s = taskStatus(t);
           return s === "completed" || s === "missed" || (t.due_date && t.due_date <= todayKey);
@@ -1823,6 +2299,10 @@ dbDelete("tasks", t.id).then(function () {
         var overdueActive = scopedTasks.filter(function (t) { return !t.archived && taskStatus(t) === "active" && t.due_date && t.due_date < todayKey; });
         var taskRate = denomTasks.length ? Math.round((doneTasks.length / denomTasks.length) * 100) : null;
 
+        var flowCount = state.starters.filter(function (x) { return x.continued_into_flow; }).length;
+        var flowPct = state.starters.length ? Math.round((flowCount / state.starters.length) * 100) : 0;
+        var brTaken = state.breakLogs.filter(function (b) { return b.status === "taken"; }).length;
+
         document.getElementById("kpi-today").textContent = Math.round(secToday / 60) + "m";
         document.getElementById("kpi-ranges").textContent = "7d: " + Math.round(sec7 / 60) + "m · 30d: " + Math.round(sec30 / 60) + "m · All: " + Math.round(secAll / 60) + "m";
         document.getElementById("kpi-rate").textContent = sessRate + "%";
@@ -1830,7 +2310,9 @@ dbDelete("tasks", t.id).then(function () {
         document.getElementById("kpi-task-rate").textContent = taskRate !== null ? (taskRate + "%") : "—";
         document.getElementById("kpi-task-sub").textContent = doneTasks.length + "/" + denomTasks.length + " done (" + missedTasks.length + " missed)";
         document.getElementById("kpi-streak").textContent = st.current + "d";
-        document.getElementById("kpi-best").textContent = "Best streak: " + st.best + "d";
+        document.getElementById("kpi-best").textContent = "Best: " + st.best + "d · Tokens: " + st.tokens;
+        document.getElementById("kpi-starters").textContent = String(state.starters.length);
+        document.getElementById("kpi-breaks").textContent = flowPct + "% flow · " + brTaken + "/" + state.breakLogs.length + " breaks";
         document.getElementById("kpi-thoughts").textContent = String(thoughts.length);
         document.getElementById("kpi-converted").textContent = thoughts.filter(function (t) { return t.state === "converted"; }).length + " converted to tasks";
 
@@ -1861,7 +2343,6 @@ dbDelete("tasks", t.id).then(function () {
           });
         }
 
-        // Daily bar chart
         var dailyItems = [];
         for (var i = 6; i >= 0; i--) {
           var ts = daysAgo(i);
@@ -1869,11 +2350,9 @@ dbDelete("tasks", t.id).then(function () {
         }
         renderBarChart("chart-daily", dailyItems, accent);
 
-        // Time of day chart
         var todLabels = ["0-4", "4-8", "8-12", "12-16", "16-20", "20-24"];
         renderBarChart("chart-tod", todLabels.map(function (lb, idx) { return { label: lb, value: hours[idx] }; }), accent);
 
-        // Focus by Track chart
         var trackBox = document.getElementById("chart-by-track");
         clearEl(trackBox);
         var totals = state.tracks.map(function (tr) {
@@ -1895,7 +2374,7 @@ dbDelete("tasks", t.id).then(function () {
           ]));
         });
 
-        // Calendar
+        // Calendar with shielded grace days
         var y = state.calDate.getFullYear(), m = state.calDate.getMonth();
         document.getElementById("cal-month-label").textContent = state.calDate.toLocaleDateString(undefined, { month: "long", year: "numeric" });
         var grid = document.getElementById("cal-grid");
@@ -1908,19 +2387,31 @@ dbDelete("tasks", t.id).then(function () {
           (function (dNum) {
             var dk = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(dNum).padStart(2, "0");
             var mins = dailyMins[dk] || 0;
+            var isShielded = shieldDays.indexOf(dk) >= 0;
             grid.appendChild(el("div", {
-              className: "cal-cell" + (dk === state.selectedDayKey ? " selected" : ""),
+              className: "cal-cell" + (dk === state.selectedDayKey ? " selected" : "") + (isShielded ? " shielded" : ""),
               style: mins > 0 ? ("background:" + hexToRgba(accent, Math.min(0.75, 0.18 + mins / 120))) : "",
               onClick: function () { state.selectedDayKey = dk; renderHistory(); }
-            }, [el("span", { text: String(dNum) }), mins > 0 ? el("span", { style: "font-size:9px;opacity:0.85;", text: mins + "m" }) : null]));
+            }, [el("span", { text: String(dNum) }), isShielded ? el("span", { style: "font-size:8px;color:#22d3ee;", text: "grace" }) : (mins > 0 ? el("span", { style: "font-size:9px;opacity:0.85;", text: mins + "m" }) : null)]));
           })(day);
+        }
+
+        var selShielded = shieldDays.indexOf(state.selectedDayKey) >= 0;
+        var selMins = dailyMins[state.selectedDayKey] || 0;
+        var shieldBtn = document.getElementById("shield-day-btn");
+        if (!selShielded && selMins < minStreak && st.tokens > 0 && state.selectedDayKey <= todayKey) {
+          shieldBtn.style.display = "inline-flex";
+          shieldBtn.textContent = "Use Grace Token (" + st.tokens + ")";
+        } else {
+          shieldBtn.style.display = "none";
         }
 
         document.getElementById("day-detail-title").textContent = "Sessions on " + state.selectedDayKey;
         var dayBox = document.getElementById("day-detail-list");
         clearEl(dayBox);
+        if (selShielded) dayBox.appendChild(el("div", { className: "list-row" }, [el("span", { className: "pill pill-shield", text: "Grace-Day Token applied" })]));
         var daySess = sessions.filter(function (s) { return dateKey(s.started_at) === state.selectedDayKey; });
-        if (daySess.length === 0) dayBox.appendChild(el("div", { className: "empty", text: "No sessions recorded on this day." }));
+        if (daySess.length === 0 && !selShielded) dayBox.appendChild(el("div", { className: "empty", text: "No sessions recorded on this day." }));
         else daySess.forEach(function (s) {
           var tr = getTrack(s.track_id);
           dayBox.appendChild(el("div", { className: "list-row" }, [
@@ -1946,6 +2437,28 @@ dbDelete("tasks", t.id).then(function () {
         });
       }
 
+      /* -------------------- STORAGE HEALTH & BACKUP NUDGE (#5) -------------------- */
+      function renderStorageHealth() {
+        if (!state.activeProfile) return;
+        var lastExp = state.activeProfile.last_export_at || 0;
+        var daysSince = lastExp ? Math.floor((Date.now() - lastExp) / 86400000) : null;
+        var totalRecords = state.tracks.length + state.presets.length + state.tasks.length + state.sessions.length + state.thoughts.length + state.starters.length + state.breakLogs.length;
+        var overdue = (daysSince === null && totalRecords >= 5) || (daysSince !== null && daysSince >= 7);
+        var nudge = document.getElementById("backup-nudge");
+        var dot = document.getElementById("storage-dot");
+        nudge.classList.toggle("show", overdue);
+        dot.classList.toggle("warn", overdue);
+        document.getElementById("backup-nudge-text").textContent = daysSince === null ? "No backup yet" : ("Last backup " + daysSince + "d ago");
+
+        var approxBytes = JSON.stringify({
+          tracks: state.tracks, presets: state.presets, tasks: state.tasks,
+          sessions: state.sessions, thoughts: state.thoughts, starters: state.starters, break_logs: state.breakLogs
+        }).length;
+        document.getElementById("storage-health-counts").textContent = totalRecords + " records (" + state.tasks.length + " tasks, " + state.sessions.length + " sessions)";
+        document.getElementById("storage-health-size").textContent = (approxBytes / 1024).toFixed(1) + " KB";
+        document.getElementById("storage-health-backup").textContent = "Last backup: " + (lastExp ? new Date(lastExp).toLocaleDateString() : "Never");
+      }
+
       function renderAll() {
         document.getElementById("sidebar-profile-name").textContent = state.activeProfile ? state.activeProfile.name : "Personal";
         document.getElementById("badge-tasks").textContent = String(state.tasks.filter(function (t) { return !t.archived && taskStatus(t) === "active"; }).length);
@@ -1954,8 +2467,11 @@ dbDelete("tasks", t.id).then(function () {
         renderTimer();
         renderSelects();
         renderPresetBar();
+        renderStarter();
+        renderPacer();
         renderTasks();
         renderVault();
+        renderStorageHealth();
         if (state.view === "history") renderHistory();
       }
 
@@ -2057,12 +2573,12 @@ dbDelete("tasks", t.id).then(function () {
               } }),
               el("button", { className: "btn btn-sm btn-danger", type: "button", text: "Delete", onClick: function () {
                 ask("Delete preset “" + p.name + "”?", function () {
-dbDelete("presets", p.id).then(function () {
-                  state.presets = state.presets.filter(function (x) { return x.id !== p.id; });
-                  renderPresetsCRUD();
-                  renderPresetBar();
+                  dbDelete("presets", p.id).then(function () {
+                    state.presets = state.presets.filter(function (x) { return x.id !== p.id; });
+                    renderPresetsCRUD();
+                    renderPresetBar();
+                  });
                 });
-});
               } })
             ])
           ]));
@@ -2086,6 +2602,7 @@ dbDelete("presets", p.id).then(function () {
       }
 
       function renderProfilesModal() {
+        renderStorageHealth();
         var list = document.getElementById("profiles-list");
         clearEl(list);
         state.profiles.forEach(function (p) {
@@ -2128,6 +2645,20 @@ dbDelete("presets", p.id).then(function () {
         URL.revokeObjectURL(url);
       }
 
+      function exportActiveProfile() {
+        state.activeProfile.last_export_at = Date.now();
+        dbPut("profiles", state.activeProfile).then(function () {
+          downloadJSON({
+            version: 5, exported_at: Date.now(),
+            profiles: [state.activeProfile], tracks: state.tracks, presets: state.presets,
+            tasks: state.tasks, sessions: state.sessions, thoughts: state.thoughts,
+            starters: state.starters, break_logs: state.breakLogs
+          }, "lockbox-" + state.activeProfile.name.toLowerCase().replace(/\s+/g, "-") + ".json");
+          renderStorageHealth();
+          toast("Profile exported.");
+        });
+      }
+
       /* -------------------- EVENTS -------------------- */
       document.querySelectorAll(".nav-btn").forEach(function (b) { b.addEventListener("click", function () { switchView(b.getAttribute("data-view")); }); });
       document.querySelectorAll("[data-close]").forEach(function (b) { b.addEventListener("click", function () { closeModal(b.getAttribute("data-close")); }); });
@@ -2145,6 +2676,76 @@ dbDelete("presets", p.id).then(function () {
       document.getElementById("tasks-manage-tracks-btn").addEventListener("click", openTracksModal);
       document.getElementById("new-task-btn").addEventListener("click", function () { openTaskModal(null); });
       document.getElementById("open-profiles-btn").addEventListener("click", function () { renderProfilesModal(); openModal("modal-profiles"); });
+      document.getElementById("backup-nudge-btn").addEventListener("click", exportActiveProfile);
+
+      // Ambient soundscape events (#6)
+      document.querySelectorAll("[data-ambient]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.ambientMode = btn.getAttribute("data-ambient");
+          document.querySelectorAll("[data-ambient]").forEach(function (x) { x.classList.toggle("active", x === btn); });
+          stopAmbient();
+          syncAmbient();
+        });
+      });
+      document.getElementById("ambient-volume").addEventListener("input", function (e) {
+        state.ambientVolume = parseFloat(e.target.value);
+        localStorage.setItem("lockbox_ambient_vol", String(state.ambientVolume));
+        syncAmbient();
+      });
+      document.getElementById("ambient-autopause").addEventListener("change", function (e) {
+        state.ambientAutoPause = e.target.checked;
+        localStorage.setItem("lockbox_ambient_auto", state.ambientAutoPause ? "on" : "off");
+        syncAmbient();
+      });
+
+      // First-Step Launcher events (#1)
+      document.querySelectorAll("#starter-dur-chips .chip").forEach(function (c) {
+        c.addEventListener("click", function () {
+          state.starter.selectedMins = parseInt(c.getAttribute("data-mins"), 10) || 2;
+          renderStarter();
+        });
+      });
+      document.getElementById("starter-launch-btn").addEventListener("click", function () {
+        var avoided = document.getElementById("starter-avoided").value.trim();
+        var step = document.getElementById("starter-step").value.trim();
+        if (!avoided && !step) return toast("Write a tiny first step to start.");
+        unlockAudio();
+        state.starter.avoided = avoided;
+        state.starter.step = step;
+        state.starter.plannedSec = state.starter.selectedMins * 60;
+        state.starter.endTs = Date.now() + state.starter.plannedSec * 1000;
+        state.starter.phase = "countdown";
+        state.starter.active = true;
+        stopStarterInterval();
+        state.starter.intervalId = setInterval(onStarterTick, 250);
+        renderStarter();
+      });
+      document.getElementById("starter-flow-btn").addEventListener("click", function () {
+        state.starter.phase = "flow";
+        state.starter.flowStartTs = Date.now();
+        renderStarter();
+      });
+      document.getElementById("starter-done-btn").addEventListener("click", function () { finishStarter(false); });
+      document.getElementById("starter-cancel-btn").addEventListener("click", function () { stopStarterInterval(); state.starter.active = false; renderStarter(); });
+
+      // Triage dismiss (#4)
+      document.getElementById("triage-dismiss-btn").addEventListener("click", function () {
+        state.activeProfile.last_triage_date = dateKey(Date.now());
+        dbPut("profiles", state.activeProfile).then(renderTriage);
+      });
+
+      // Grace-day token (#2)
+      document.getElementById("shield-day-btn").addEventListener("click", function () {
+        var dk = state.selectedDayKey;
+        var list = state.activeProfile.streak_shield_days || [];
+        if (list.indexOf(dk) >= 0) return;
+        list.push(dk);
+        state.activeProfile.streak_shield_days = list;
+        dbPut("profiles", state.activeProfile).then(function () {
+          toast("Grace token applied to " + dk);
+          renderHistory();
+        });
+      });
 
       document.getElementById("focus-track-select").addEventListener("change", function (e) { state.selectedTrackId = e.target.value; saveTimer(); });
       document.getElementById("focus-task-select").addEventListener("change", function (e) {
@@ -2164,6 +2765,7 @@ dbDelete("presets", p.id).then(function () {
         state.soundOn = !state.soundOn;
         localStorage.setItem("lockbox_sound", state.soundOn ? "on" : "off");
         this.textContent = state.soundOn ? "Sound On" : "Muted";
+        syncAmbient();
       });
 
       document.querySelectorAll("#dump-tags .chip").forEach(function (c) {
@@ -2331,7 +2933,7 @@ dbDelete("presets", p.id).then(function () {
         var name = document.getElementById("profile-new-name").value.trim();
         if (!name || busy()) return;
         state.linkedTaskId = ""; state.selectedTrackId = "";
-        var p = { id: uid(), name: name, streak_min_minutes: 25, created_at: Date.now() };
+        var p = { id: uid(), name: name, streak_min_minutes: 25, streak_shield_days: [], created_at: Date.now() };
         dbPut("profiles", p).then(function () {
           state.profiles.push(p);
           state.activeProfile = p;
@@ -2340,15 +2942,14 @@ dbDelete("presets", p.id).then(function () {
         }).then(function () { renderProfilesModal(); toast("Created profile: " + name); });
       });
 
-      document.getElementById("export-profile-btn").addEventListener("click", function () {
-        downloadJSON({ version: 4, exported_at: Date.now(), profiles: [state.activeProfile], tracks: state.tracks, presets: state.presets, tasks: state.tasks, sessions: state.sessions, thoughts: state.thoughts },
-          "lockbox-" + state.activeProfile.name.toLowerCase().replace(/\s+/g, "-") + ".json");
-      });
+      document.getElementById("export-profile-btn").addEventListener("click", exportActiveProfile);
       document.getElementById("export-all-btn").addEventListener("click", function () {
         Promise.all(STORES.map(dbGetAll)).then(function (all) {
-          var payload = { version: 4, exported_at: Date.now() };
+          var payload = { version: 5, exported_at: Date.now() };
           STORES.forEach(function (s, i) { payload[s] = all[i]; });
           downloadJSON(payload, "lockbox-full-backup.json");
+          state.activeProfile.last_export_at = Date.now();
+          dbPut("profiles", state.activeProfile).then(renderStorageHealth);
         });
       });
       document.getElementById("import-json-input").addEventListener("change", function (e) {
@@ -2370,12 +2971,12 @@ dbDelete("presets", p.id).then(function () {
       document.getElementById("reset-profile-btn").addEventListener("click", function () {
         if (busy()) return;
         ask("Reset this profile? All its tasks, history and thoughts will be erased.", function () {
-        var pid = state.activeProfile.id;
-        var ops = [];
-        ["tracks", "presets", "tasks", "sessions", "thoughts"].forEach(function (s) {
-          state[s].forEach(function (item) { ops.push(dbDelete(s, item.id)); });
-        });
-        Promise.all(ops).then(function () { return loadProfile(pid); }).then(function () { toast("Profile reset."); });
+          var pid = state.activeProfile.id;
+          var ops = [];
+          ["tracks", "presets", "tasks", "sessions", "thoughts", "starters", "break_logs"].forEach(function (s) {
+            state[s].forEach(function (item) { ops.push(dbDelete(s, item.id)); });
+          });
+          Promise.all(ops).then(function () { return loadProfile(pid); }).then(function () { toast("Profile reset."); });
         }, "Reset");
       });
 
@@ -2410,9 +3011,11 @@ dbDelete("presets", p.id).then(function () {
         document.documentElement.classList.toggle("light", state.theme === "light");
         document.getElementById("theme-toggle-btn").textContent = state.theme === "dark" ? "Light" : "Dark";
         document.getElementById("sound-toggle-btn").textContent = state.soundOn ? "Sound On" : "Muted";
+        document.getElementById("ambient-volume").value = String(state.ambientVolume);
+        document.getElementById("ambient-autopause").checked = state.ambientAutoPause;
         initStorage().then(function () { return dbGetAll("profiles"); }).then(function (profiles) {
           if (profiles.length === 0) {
-            var def = { id: uid(), name: "Personal", streak_min_minutes: 25, created_at: Date.now() };
+            var def = { id: uid(), name: "Personal", streak_min_minutes: 25, streak_shield_days: [], created_at: Date.now() };
             return dbPut("profiles", def).then(function () { return [def]; });
           }
           return profiles;
