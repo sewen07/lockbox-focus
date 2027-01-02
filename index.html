@@ -2379,8 +2379,8 @@
         Document.Getelementbyid("Cal-Month-Label").Textcontent = State.Caldate.Tolocaledatestring(Undefined, { Month: "Long", Year: "Numeric" });
         Var Grid = Document.Getelementbyid("Cal-Grid");
         Clearel(Grid);
-        ["M", "T", "W", "T", "F", "S", "S"].Foreach(Function (D) { Grid.Appendchild(El("Div", { Classname: "Cal-Head", Text: D })); });
-        Var Firstday = (new Date(y, m, 1).getDay() + 6) % 7;
+ ["M", "T", "W", "T", "F", "S", "S"].forEach(function (d) { grid.appendChild(el("div", { className: "cal-head", text: d })); });
+var firstDay = (new Date(y, m, 1).getDay() + 6) % 7;
         Var Daysinmonth = New Date(Y, M + 1, 0).Getdate();
         For (Var B = 0; B < Firstday; B++) Grid.Appendchild(El("Div", { Classname: "Cal-Cell Empty" }));
         For (Var Day = 1; Day <= Daysinmonth; Day++) {
