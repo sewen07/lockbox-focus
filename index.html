@@ -448,13 +448,6 @@
     }
     .empty { text-align: center; padding: 28px 16px; color: var(--text-muted); font-size: 13px; }
 
-    details.card summary { cursor: pointer; font-weight: 600; }
-    .stack { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .nudge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warning); }
-    .cal-cell.shielded { border: 2px dashed var(--warning); background: rgba(245,158,11,0.12); }
-    .cal-cell.spendable { border: 1px dashed var(--text-muted); }
-
     @media (max-width: 820px) {
       .app { grid-template-columns: 1fr; }
       .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
@@ -503,10 +496,6 @@
           <span class="storage-dot"></span>
           <span id="storage-label">Stored locally on this device</span>
         </div>
-        <div class="storage-badge" id="backup-nudge" style="display:none;">
-          <span class="nudge-dot"></span><span>No export in 7+ days</span>
-          <button class="btn btn-sm" id="backup-now-btn" type="button">Export</button>
-        </div>
         <div class="footer-actions">
           <button class="icon-btn" id="theme-toggle-btn" type="button">Light</button>
           <button class="icon-btn" id="sound-toggle-btn" type="button">Sound On</button>
@@ -552,39 +541,8 @@
               </div>
             </div>
 
-            <div class="row" style="justify-content:center;margin-top:14px;font-size:12px;">
-              <select class="select" id="amb-type" aria-label="Ambient sound" style="width:auto;">
-                <option value="off">Ambient off</option><option value="brown">Brown noise</option><option value="soft">Soft noise</option>
-              </select>
-              <input id="amb-vol" type="range" min="0" max="100" aria-label="Ambient volume" />
-              <button class="btn btn-sm" id="amb-mute" type="button">Mute</button>
-              <label><input id="amb-auto" type="checkbox" /> Auto-pause</label>
-              <span id="amb-status" style="color:var(--text-muted);"></span>
-            </div>
             <div class="preset-bar" id="focus-preset-bar"></div>
           </div>
-
-          <details class="card" id="starter-card">
-            <summary>Stuck? 2-Min Start</summary>
-            <div class="stack" id="starter-setup">
-              <input class="input" id="starter-avoided" aria-label="What are you avoiding?" placeholder="What are you avoiding?" />
-              <input class="input" id="starter-step" aria-label="First tiny step" placeholder="First tiny step (e.g., open the file)" />
-              <div class="row" id="starter-recent"></div>
-              <div class="row">
-                <button class="btn btn-primary" data-start="2" type="button">Start 2 min</button>
-                <button class="btn" data-start="5" type="button">5 min</button>
-                <button class="btn" data-start="10" type="button">10 min</button>
-              </div>
-            </div>
-            <div class="stack" id="starter-run" style="display:none;text-align:center;">
-              <div id="starter-label"></div>
-              <div class="timer-display" id="starter-time" style="font-size:48px;"></div>
-              <div class="row" style="justify-content:center;">
-                <button class="btn btn-primary" id="starter-keep" type="button">Keep going</button>
-                <button class="btn" id="starter-done" type="button">Done for now</button>
-              </div>
-            </div>
-          </details>
 
           <div class="card dump-bar">
             <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -648,7 +606,6 @@
           </select>
         </div>
 
-        <div class="card" id="triage" style="margin-bottom:14px;display:none;"></div>
         <div class="note-banner" id="plan-summary"></div>
         <div class="task-list" id="task-list"></div>
       </section>
@@ -682,8 +639,7 @@
           <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-muted);">
             <span>Streak min:</span>
             <input class="input" id="streak-min-input" type="number" min="5" max="240" step="5" style="width:72px;padding:5px 8px;" />
-            <span>min/day</span><span>· Token cap</span>
-          <input class="input" id="grace-cap-input" type="number" min="0" max="10" style="width:64px;padding:5px 8px;" />
+            <span>min/day</span>
           </div>
         </div>
 
@@ -796,7 +752,6 @@
         <input class="input" id="profile-new-name" type="text" placeholder="New profile name..." required />
         <button class="btn btn-primary" type="submit">Add</button>
       </form>
-      <div class="note-banner" id="storage-health" style="margin:0;"></div>
       <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
         <div class="label" style="margin:0;">Backup &amp; Restore</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -973,9 +928,9 @@
       "use strict";
 
       var COLORS = ["#3b82f6", "#a855f7", "#10b981", "#f59e0b", "#ef4444", "#06b6d4", "#6366f1", "#64748b"];
-      var STORES = ["profiles", "tracks", "presets", "tasks", "sessions", "thoughts", "starters"];
+      var STORES = ["profiles", "tracks", "presets", "tasks", "sessions", "thoughts"];
       var DB_NAME = "lockbox_focus_db";
-      var DB_VERSION = 5;
+      var DB_VERSION = 4;
       var LS_PREFIX = "lockbox_fb_";
 
       function uid() {
@@ -1048,9 +1003,9 @@
                 }
               });
             };
-            req.onsuccess = function (e) { db = e.target.result; db.onversionchange = function () { db.close(); location.reload(); }; resolve(); };
+            req.onsuccess = function (e) { db = e.target.result; resolve(); };
             req.onerror = function () { useFallback = true; resolve(); };
-            req.onblocked = function () { toast("Close other Lockbox tabs to finish updating."); };
+            req.onblocked = function () { useFallback = true; resolve(); };
           } catch (err) { useFallback = true; resolve(); }
         });
       }
@@ -1114,9 +1069,8 @@
       function inSession() { return state.timer.mode === "focus" && !!state.timer.startedAt; }
 
       function busy() {
-        var b = !!(state.timer.startedAt || starter);
-        if (b) toast("Finish or reset the current session first.");
-        return b;
+        if (state.timer.startedAt) toast("Finish or reset the current session first.");
+        return !!state.timer.startedAt;
       }
 
       var confirmAction = null;
@@ -1245,220 +1199,6 @@
         } catch (e) {}
       }
 
-      /* -------------------- AMBIENT -------------------- */
-      var amb = { type: "off", vol: 35, muted: false, auto: true };
-      try { Object.assign(amb, JSON.parse(localStorage.getItem("lockbox_ambient"))); } catch (e) {}
-      var ambNode = null;
-
-      function noiseBuffer(ctx, brown) {
-        var n = ctx.sampleRate * 8, buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0), last = 0, i;
-        for (i = 0; i < n; i++) {
-          var w = Math.random() * 2 - 1;
-          if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w * 0.5;
-        }
-        if (brown) { var gap = d[n - 1] - d[0]; for (i = 0; i < n; i++) d[i] -= gap * i / (n - 1); }
-        return buf;
-      }
-
-      function syncAmbient() {
-        var active = (state.timer.mode === "focus" && state.timer.running) || !!(starter && (starter.flow || Date.now() < starter.endTs));
-        var want = amb.type !== "off" && !amb.muted && (!amb.auto || active);
-        document.getElementById("amb-status").textContent = amb.type === "off" ? "" : (amb.muted ? "Muted" : (!want ? "Waiting for focus" : (ambNode || audioCtx ? "" : "Click to play")));
-        if (ambNode && (!want || ambNode.type !== amb.type)) {
-          ambNode.gain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
-          ambNode.src.stop(audioCtx.currentTime + 0.4);
-          ambNode = null;
-        }
-        if (!want || !audioCtx) return;
-        if (!ambNode) {
-          var src = audioCtx.createBufferSource(), filter = audioCtx.createBiquadFilter(), gain = audioCtx.createGain();
-          src.buffer = noiseBuffer(audioCtx, amb.type === "brown");
-          src.loop = true;
-          filter.type = "lowpass";
-          filter.frequency.value = amb.type === "brown" ? 500 : 1400;
-          gain.gain.value = 0;
-          src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-          src.start();
-          ambNode = { src: src, gain: gain, type: amb.type, level: -1 };
-        }
-        if (ambNode.level !== amb.vol) { ambNode.level = amb.vol; ambNode.gain.gain.setTargetAtTime(amb.vol / 250, audioCtx.currentTime, 0.1); }
-      }
-
-      function setAmbient(key, value) {
-        amb[key] = value;
-        try { localStorage.setItem("lockbox_ambient", JSON.stringify(amb)); } catch (e) {}
-        unlockAudio();
-        document.getElementById("amb-mute").textContent = amb.muted ? "Unmute" : "Mute";
-        syncAmbient();
-      }
-
-      /* -------------------- 2-MIN STARTER -------------------- */
-      var starter = null, starterTick = null;
-
-      function storeStarter() {
-        try {
-          if (starter) localStorage.setItem("lockbox_starter", JSON.stringify(starter));
-          else localStorage.removeItem("lockbox_starter");
-        } catch (e) {}
-      }
-
-      function renderStarter() {
-        var mine = starter && state.activeProfile && starter.profileId === state.activeProfile.id;
-        document.getElementById("starter-setup").style.display = mine ? "none" : "flex";
-        document.getElementById("starter-run").style.display = mine ? "flex" : "none";
-        if (mine) {
-          var over = Date.now() >= starter.endTs;
-          document.getElementById("starter-label").textContent = starter.step + (starter.flow ? " · flow" : "");
-          document.getElementById("starter-time").textContent = formatTime(starter.flow ? (Date.now() - starter.startTs) / 1000 : Math.ceil((starter.endTs - Date.now()) / 1000));
-          document.getElementById("starter-keep").style.display = over && !starter.flow ? "inline-flex" : "none";
-          document.getElementById("starter-done").textContent = starter.flow ? "Stop & save" : (over ? "Done for now" : "Stop early");
-        }
-        syncAmbient();
-      }
-
-      function onStarterTick() {
-        if (starter && !starter.alerted && Date.now() >= starter.endTs) {
-          starter.alerted = true;
-          storeStarter();
-          playChime();
-          notify("First step done. Keep going?");
-        }
-        renderStarter();
-      }
-
-      function runStarter() {
-        document.getElementById("starter-card").open = true;
-        clearInterval(starterTick);
-        starterTick = setInterval(onStarterTick, 250);
-        onStarterTick();
-      }
-
-      function renderRecent() {
-        var box = document.getElementById("starter-recent"), seen = {};
-        clearEl(box);
-        state.starters.forEach(function (x) {
-          var key = x.avoided_task + "|" + x.first_step;
-          if (seen[key] || Object.keys(seen).length >= 5) return;
-          seen[key] = true;
-          box.appendChild(el("button", { className: "chip", type: "button", text: x.first_step, title: x.avoided_task, onClick: function () {
-            document.getElementById("starter-avoided").value = x.avoided_task;
-            document.getElementById("starter-step").value = x.first_step;
-          } }));
-        });
-      }
-
-      function finishStarter() {
-        var s = starter, now = Date.now();
-        if (!s) return;
-        var end = s.flow ? now : Math.min(now, s.endTs);
-        var entry = { id: s.id, profile_id: s.profileId, avoided_task: s.avoided, first_step: s.step, planned_minutes: s.minutes, actual_seconds: Math.round((end - s.startTs) / 1000), kept_going: s.flow, completed: now >= s.endTs, started_at: s.startTs, ended_at: end };
-        dbPut("starters", entry).then(function () {
-          starter = null;
-          clearInterval(starterTick);
-          storeStarter();
-          state.starters.unshift(entry);
-          renderStarter();
-          renderRecent();
-          toast("Saved: " + formatTime(entry.actual_seconds) + " started.");
-        });
-      }
-
-      /* -------------------- GRACE TOKENS -------------------- */
-      function addDays(key, n) { var d = new Date(key + "T12:00:00"); d.setDate(d.getDate() + n); return dateKey(d.getTime()); }
-
-      function allDailyMins(sessions) {
-        var out = {};
-        sessions.forEach(function (s) { if (s.mode === "focus") { var k = dateKey(s.started_at); out[k] = (out[k] || 0) + Math.round(s.actual_seconds / 60); } });
-        return out;
-      }
-
-      function graceCap() { var c = state.activeProfile.grace_cap; return c === undefined ? 2 : c; }
-
-      function syncGrace() {
-        var p = state.activeProfile, mins = allDailyMins(state.sessions), min = p.streak_min_minutes || 25;
-        var awarded = p.grace_awarded || [], tokens = p.grace_tokens || 0, changed = p.grace_tokens === undefined, run = 0, prev = "";
-        Object.keys(mins).filter(function (k) { return mins[k] >= min; }).sort().forEach(function (k) {
-          run = prev && addDays(prev, 1) === k ? run + 1 : 1;
-          prev = k;
-          if (run % 7 === 0 && awarded.indexOf(k) < 0) { awarded.push(k); changed = true; if (tokens < graceCap()) tokens++; }
-        });
-        if (!changed) return;
-        p.grace_tokens = tokens;
-        p.grace_awarded = awarded;
-        p.streak_shield_days = p.streak_shield_days || [];
-        dbPut("profiles", p);
-      }
-
-      function canShield(key, mins) {
-        var p = state.activeProfile, min = p.streak_min_minutes || 25, today = dateKey(Date.now()), next = addDays(key, 1);
-        var met = function (k) { return (mins[k] || 0) >= min; };
-        return key < today && !met(key) && (p.streak_shield_days || []).indexOf(key) < 0 && met(addDays(key, -1)) && (met(next) || next === today);
-      }
-
-      function spendToken(key) {
-        var p = state.activeProfile;
-        if (!p.grace_tokens || !canShield(key, allDailyMins(state.sessions))) return;
-        ask("Spend 1 grace token to shield " + key + "?", function () {
-          p.grace_tokens -= 1;
-          p.streak_shield_days = (p.streak_shield_days || []).concat(key);
-          dbPut("profiles", p).then(renderHistory);
-        }, "Spend token");
-      }
-
-      /* -------------------- TRIAGE -------------------- */
-      function markTriaged() {
-        state.activeProfile.last_triage_date = dateKey(Date.now());
-        return dbPut("profiles", state.activeProfile);
-      }
-
-      function renderTriage() {
-        var box = document.getElementById("triage"), today = dateKey(Date.now());
-        clearEl(box);
-        var list = !state.activeProfile || state.activeProfile.last_triage_date === today ? [] : state.tasks.filter(function (t) {
-          return !t.archived && taskStatus(t) === "active" && ((t.due_date && t.due_date < today) || (t.planned_for && t.planned_for < today));
-        });
-        box.style.display = list.length ? "block" : "none";
-        if (!list.length) return;
-        box.appendChild(el("div", { className: "label", text: "Roll-over triage: " + list.length + " left from earlier" }));
-        var stack = el("div", { className: "stack" });
-        list.forEach(function (t) {
-          var act = function (label, change) {
-            return el("button", { className: "btn btn-sm", type: "button", text: label, onClick: function () {
-              change();
-              dbPut("tasks", t).then(function () { return list.length === 1 ? markTriaged() : null; }).then(renderAll);
-            } });
-          };
-          stack.appendChild(el("div", { className: "list-row" }, [el("span", { text: t.title }), el("div", { className: "row" }, [
-            act("Today", function () { t.due_date = today; t.planned_for = today; }),
-            act("Missed", function () { t.status = "missed"; t.completed = false; t.missed_at = Date.now(); }),
-            act("Archive", function () { t.archived = true; t.archived_at = Date.now(); })
-          ])]));
-        });
-        stack.appendChild(el("button", { className: "btn btn-sm", type: "button", text: "Dismiss for today", onClick: function () { markTriaged().then(renderTriage); } }));
-        box.appendChild(stack);
-      }
-
-      /* -------------------- BACKUP HEALTH -------------------- */
-      function profilePayload() {
-        var out = { version: 5, exported_at: Date.now(), profiles: [state.activeProfile] };
-        STORES.slice(1).forEach(function (n) { out[n] = state[n]; });
-        return out;
-      }
-
-      function exportProfile() {
-        state.activeProfile.last_export_at = Date.now();
-        downloadJSON(profilePayload(), "lockbox-" + state.activeProfile.name.toLowerCase().replace(/\s+/g, "-") + ".json");
-        dbPut("profiles", state.activeProfile).then(renderHealth);
-      }
-
-      function renderHealth() {
-        var p = state.activeProfile;
-        var kb = (new Blob([JSON.stringify(profilePayload())]).size / 1024).toFixed(1);
-        document.getElementById("storage-health").textContent = STORES.slice(1).map(function (n) { return state[n].length + " " + n; }).join(", ") +
-          ". About " + kb + " KB. Last export: " + (p.last_export_at ? new Date(p.last_export_at).toLocaleDateString() : "never") + ".";
-        document.getElementById("backup-nudge").style.display = Date.now() - (p.last_export_at || p.created_at) > 7 * 86400000 ? "flex" : "none";
-      }
-
       /* -------------------- STATE -------------------- */
       var state = {
         view: "focus",
@@ -1473,7 +1213,6 @@
         tasks: [],
         sessions: [],
         thoughts: [],
-        starters: [],
         selectedTrackId: "",
         linkedTaskId: "",
         historyTrackFilter: "all",
@@ -1528,8 +1267,7 @@
             dbGetByProfile("presets", profileId),
             dbGetByProfile("tasks", profileId),
             dbGetByProfile("sessions", profileId),
-            dbGetByProfile("thoughts", profileId),
-            dbGetByProfile("starters", profileId)
+            dbGetByProfile("thoughts", profileId)
           ]);
         }).then(function (res) {
           state.tracks = res[0];
@@ -1537,7 +1275,6 @@
           state.tasks = res[2];
           state.sessions = res[3].sort(function (a, b) { return b.started_at - a.started_at; });
           state.thoughts = res[4].sort(function (a, b) { return b.created_at - a.created_at; });
-          state.starters = res[5].sort(function (a, b) { return b.started_at - a.started_at; });
           if (state.historyTrackFilter !== "all" && !state.tracks.some(function (t) { return t.id === state.historyTrackFilter; })) {
             state.historyTrackFilter = "all";
           }
@@ -1623,7 +1360,6 @@
       }
 
       function toggleStartPause() {
-        if (starter) return toast("Finish your 2-minute start first.");
         unlockAudio();
         if (window.Notification && Notification.permission === "default") Notification.requestPermission();
         if (state.timer.running) { state.timer.remainingSec = Math.max(0, (state.timer.endTs - Date.now()) / 1000); state.timer.running = false; stopInterval(); renderTimer(); renderVault(); }
@@ -1658,7 +1394,6 @@
           tab.classList.toggle("active", tab.getAttribute("data-mode") === state.timer.mode);
         });
         saveTimer();
-        syncAmbient();
       }
 
       function renderSelects() {
@@ -1748,7 +1483,6 @@
         else list.sort(function (a, b) { return (b.created_at || 0) - (a.created_at || 0); });
 
         renderPlan();
-        renderTriage();
         var container = document.getElementById("task-list");
         clearEl(container);
         if (list.length === 0) {
@@ -1977,27 +1711,20 @@ dbDelete("tasks", t.id).then(function () {
         });
       }
 
-      function computeStreaks(dailyMins, threshold, shields) {
-        var met = {};
-        Object.keys(dailyMins).forEach(function (k) { if (dailyMins[k] >= threshold) met[k] = true; });
-        function calc(extra) {
-          var all = Object.assign({}, met);
-          extra.forEach(function (k) { all[k] = true; });
-          var best = 0, run = 0, prev = "";
-          Object.keys(all).sort().forEach(function (k) {
-            if (!prev || addDays(prev, 1) !== k) run = 0;
-            if (met[k]) run++;
-            prev = k;
-            best = Math.max(best, run);
-          });
-          var ptr = dateKey(Date.now()), cur = 0;
-          if (!all[ptr]) ptr = addDays(ptr, -1);
-          while (all[ptr]) { if (met[ptr]) cur++; ptr = addDays(ptr, -1); }
-          return { current: cur, best: best };
+      function computeStreaks(dailyMins, threshold) {
+        var keys = Object.keys(dailyMins).filter(function (k) { return dailyMins[k] >= threshold; }).sort();
+        if (keys.length === 0) return { current: 0, best: 0 };
+        var best = 1, run = 1;
+        for (var i = 1; i < keys.length; i++) {
+          var diff = Math.round((new Date(keys[i] + "T00:00:00") - new Date(keys[i - 1] + "T00:00:00")) / 86400000);
+          if (diff === 1) { run += 1; if (run > best) best = run; } else run = 1;
         }
-        var out = calc(shields || []);
-        out.raw = calc([]);
-        return out;
+        var set = {};
+        keys.forEach(function (k) { set[k] = true; });
+        var cur = 0;
+        var ptr = set[dateKey(Date.now())] ? Date.now() : (set[dateKey(daysAgo(1))] ? daysAgo(1) : 0);
+        while (ptr && set[dateKey(ptr)]) { cur += 1; var prev = new Date(ptr); prev.setDate(prev.getDate() - 1); ptr = prev.getTime(); }
+        return { current: cur, best: best };
       }
 
       function renderBarChart(containerId, items, color) {
@@ -2081,11 +1808,7 @@ dbDelete("tasks", t.id).then(function () {
         var sessRate = focusSessions.length ? Math.round((completedSess / focusSessions.length) * 100) : 0;
         var minStreak = (state.activeProfile && state.activeProfile.streak_min_minutes) || 25;
         document.getElementById("streak-min-input").value = minStreak;
-        var shields = state.activeProfile.streak_shield_days || [];
-        var st = computeStreaks(dailyMins, minStreak, shields);
-        var everyMins = allDailyMins(state.sessions);
-        var tokens = state.activeProfile.grace_tokens || 0;
-        document.getElementById("grace-cap-input").value = graceCap();
+        var st = computeStreaks(dailyMins, minStreak);
 
         // Task metrics INCLUDE archived tasks so cleaning the Tasks view never alters stats
         var denomTasks = scopedTasks.filter(function (t) {
@@ -2107,7 +1830,7 @@ dbDelete("tasks", t.id).then(function () {
         document.getElementById("kpi-task-rate").textContent = taskRate !== null ? (taskRate + "%") : "—";
         document.getElementById("kpi-task-sub").textContent = doneTasks.length + "/" + denomTasks.length + " done (" + missedTasks.length + " missed)";
         document.getElementById("kpi-streak").textContent = st.current + "d";
-        document.getElementById("kpi-best").textContent = "Best: " + st.best + "d · Raw: " + st.raw.current + "d (best " + st.raw.best + "d) · Tokens: " + tokens + "/" + graceCap();
+        document.getElementById("kpi-best").textContent = "Best streak: " + st.best + "d";
         document.getElementById("kpi-thoughts").textContent = String(thoughts.length);
         document.getElementById("kpi-converted").textContent = thoughts.filter(function (t) { return t.state === "converted"; }).length + " converted to tasks";
 
@@ -2177,8 +1900,8 @@ dbDelete("tasks", t.id).then(function () {
         document.getElementById("cal-month-label").textContent = state.calDate.toLocaleDateString(undefined, { month: "long", year: "numeric" });
         var grid = document.getElementById("cal-grid");
         clearEl(grid);
-        ["M", "T", "W", "T", "F", "S", "S"].forEach(function (d) { grid.appendChild(el("div", { className: "cal-head", text: d })); });
-        var firstDay = (new Date(y, m, 1).getDay() + 6) % 7;
+        ["S", "M", "T", "W", "T", "F", "S"].forEach(function (d) { grid.appendChild(el("div", { className: "cal-head", text: d })); });
+        var firstDay = new Date(y, m, 1).getDay();
         var daysInMonth = new Date(y, m + 1, 0).getDate();
         for (var b = 0; b < firstDay; b++) grid.appendChild(el("div", { className: "cal-cell empty" }));
         for (var day = 1; day <= daysInMonth; day++) {
@@ -2186,21 +1909,16 @@ dbDelete("tasks", t.id).then(function () {
             var dk = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(dNum).padStart(2, "0");
             var mins = dailyMins[dk] || 0;
             grid.appendChild(el("div", {
-              className: "cal-cell" + (dk === state.selectedDayKey ? " selected" : "") + (shields.indexOf(dk) >= 0 ? " shielded" : (tokens && !activeTrack && canShield(dk, everyMins) ? " spendable" : "")),
+              className: "cal-cell" + (dk === state.selectedDayKey ? " selected" : ""),
               style: mins > 0 ? ("background:" + hexToRgba(accent, Math.min(0.75, 0.18 + mins / 120))) : "",
               onClick: function () { state.selectedDayKey = dk; renderHistory(); }
-            }, [el("span", { text: String(dNum) + (shields.indexOf(dk) >= 0 ? " 🛡" : "") }), mins > 0 ? el("span", { style: "font-size:9px;opacity:0.85;", text: mins + "m" }) : null]));
+            }, [el("span", { text: String(dNum) }), mins > 0 ? el("span", { style: "font-size:9px;opacity:0.85;", text: mins + "m" }) : null]));
           })(day);
         }
 
         document.getElementById("day-detail-title").textContent = "Sessions on " + state.selectedDayKey;
         var dayBox = document.getElementById("day-detail-list");
         clearEl(dayBox);
-        if (shields.indexOf(state.selectedDayKey) >= 0) dayBox.appendChild(el("div", { className: "pill", text: "🛡 Shielded with a grace token" }));
-        else if (tokens && !activeTrack && canShield(state.selectedDayKey, everyMins)) {
-          var key = state.selectedDayKey;
-          dayBox.appendChild(el("button", { className: "btn btn-sm btn-warn", type: "button", text: "Use 1 grace token on this day", onClick: function () { spendToken(key); } }));
-        }
         var daySess = sessions.filter(function (s) { return dateKey(s.started_at) === state.selectedDayKey; });
         if (daySess.length === 0) dayBox.appendChild(el("div", { className: "empty", text: "No sessions recorded on this day." }));
         else daySess.forEach(function (s) {
@@ -2235,11 +1953,7 @@ dbDelete("tasks", t.id).then(function () {
         document.getElementById("storage-label").textContent = useFallback ? "Stored locally (localStorage)" : "Stored locally on this device";
         renderTimer();
         renderSelects();
-        syncGrace();
         renderPresetBar();
-        renderStarter();
-        renderRecent();
-        renderHealth();
         renderTasks();
         renderVault();
         if (state.view === "history") renderHistory();
@@ -2250,7 +1964,6 @@ dbDelete("tasks", t.id).then(function () {
         document.querySelectorAll(".nav-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-view") === v); });
         document.querySelectorAll(".view").forEach(function (s) { s.classList.toggle("active", s.id === "view-" + v); });
         if (v === "history") renderHistory();
-        if (v === "tasks") renderTasks();
       }
 
       /* -------------------- MODALS -------------------- */
@@ -2373,7 +2086,6 @@ dbDelete("presets", p.id).then(function () {
       }
 
       function renderProfilesModal() {
-        renderHealth();
         var list = document.getElementById("profiles-list");
         clearEl(list);
         state.profiles.forEach(function (p) {
@@ -2628,18 +2340,15 @@ dbDelete("presets", p.id).then(function () {
         }).then(function () { renderProfilesModal(); toast("Created profile: " + name); });
       });
 
-      document.getElementById("export-profile-btn").addEventListener("click", exportProfile);
-      document.getElementById("backup-now-btn").addEventListener("click", exportProfile);
+      document.getElementById("export-profile-btn").addEventListener("click", function () {
+        downloadJSON({ version: 4, exported_at: Date.now(), profiles: [state.activeProfile], tracks: state.tracks, presets: state.presets, tasks: state.tasks, sessions: state.sessions, thoughts: state.thoughts },
+          "lockbox-" + state.activeProfile.name.toLowerCase().replace(/\s+/g, "-") + ".json");
+      });
       document.getElementById("export-all-btn").addEventListener("click", function () {
-        var now = Date.now();
-        state.profiles.forEach(function (p) { p.last_export_at = now; });
-        Promise.all(state.profiles.map(function (p) { return dbPut("profiles", p); })).then(function () {
-          return Promise.all(STORES.map(dbGetAll));
-        }).then(function (all) {
-          var payload = { version: 5, exported_at: now };
-          STORES.forEach(function (n, i) { payload[n] = all[i]; });
+        Promise.all(STORES.map(dbGetAll)).then(function (all) {
+          var payload = { version: 4, exported_at: Date.now() };
+          STORES.forEach(function (s, i) { payload[s] = all[i]; });
           downloadJSON(payload, "lockbox-full-backup.json");
-          renderHealth();
         });
       });
       document.getElementById("import-json-input").addEventListener("change", function (e) {
@@ -2652,7 +2361,7 @@ dbDelete("presets", p.id).then(function () {
           return Promise.all(ops);
         }).then(function () { return dbGetAll("profiles"); }).then(function (profiles) {
           state.profiles = profiles;
-          state.activeProfile = profiles.find(function (p) { return state.activeProfile && p.id === state.activeProfile.id; }) || profiles[0];
+          if (!state.activeProfile && profiles.length) state.activeProfile = profiles[0];
           return loadProfile(state.activeProfile.id);
         }).then(function () { renderProfilesModal(); toast("Backup imported."); }).catch(function () { toast("Invalid JSON file."); });
         e.target.value = "";
@@ -2663,7 +2372,7 @@ dbDelete("presets", p.id).then(function () {
         ask("Reset this profile? All its tasks, history and thoughts will be erased.", function () {
         var pid = state.activeProfile.id;
         var ops = [];
-        STORES.slice(1).forEach(function (s) {
+        ["tracks", "presets", "tasks", "sessions", "thoughts"].forEach(function (s) {
           state[s].forEach(function (item) { ops.push(dbDelete(s, item.id)); });
         });
         Promise.all(ops).then(function () { return loadProfile(pid); }).then(function () { toast("Profile reset."); });
@@ -2696,36 +2405,6 @@ dbDelete("presets", p.id).then(function () {
       document.getElementById("confirm-no").addEventListener("click", function () { closeModal("modal-confirm"); });
       document.getElementById("confirm-yes").addEventListener("click", function () { closeModal("modal-confirm"); if (confirmAction) confirmAction(); confirmAction = null; });
 
-      document.getElementById("grace-cap-input").addEventListener("change", function (e) {
-        var n = parseInt(e.target.value, 10);
-        state.activeProfile.grace_cap = isNaN(n) ? 2 : Math.max(0, Math.min(10, n));
-        state.activeProfile.grace_tokens = Math.min(state.activeProfile.grace_tokens || 0, state.activeProfile.grace_cap);
-        dbPut("profiles", state.activeProfile).then(renderHistory);
-      });
-      document.querySelectorAll("[data-start]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var step = document.getElementById("starter-step").value.trim();
-          if (!step) return toast("Write one tiny first step.");
-          if (state.timer.running || starter) return toast("Pause your current timer first.");
-          var mins = Number(b.getAttribute("data-start")), now = Date.now();
-          unlockAudio();
-          starter = { id: uid(), profileId: state.activeProfile.id, avoided: document.getElementById("starter-avoided").value.trim(), step: step, minutes: mins, startTs: now, endTs: now + mins * 60000, flow: false };
-          storeStarter();
-          runStarter();
-        });
-      });
-      document.getElementById("starter-keep").addEventListener("click", function () { starter.flow = true; storeStarter(); renderStarter(); });
-      document.getElementById("starter-done").addEventListener("click", finishStarter);
-      document.getElementById("amb-type").value = amb.type;
-      document.getElementById("amb-vol").value = amb.vol;
-      document.getElementById("amb-auto").checked = amb.auto;
-      document.getElementById("amb-mute").textContent = amb.muted ? "Unmute" : "Mute";
-      document.getElementById("amb-type").addEventListener("change", function (e) { setAmbient("type", e.target.value); });
-      document.getElementById("amb-vol").addEventListener("input", function (e) { setAmbient("vol", Number(e.target.value)); });
-      document.getElementById("amb-auto").addEventListener("change", function (e) { setAmbient("auto", e.target.checked); });
-      document.getElementById("amb-mute").addEventListener("click", function () { setAmbient("muted", !amb.muted); });
-      document.addEventListener("click", function () { if (amb.type !== "off" && !audioCtx) { unlockAudio(); syncAmbient(); } });
-
       /* -------------------- BOOT -------------------- */
       function boot() {
         document.documentElement.classList.toggle("light", state.theme === "light");
@@ -2740,16 +2419,10 @@ dbDelete("presets", p.id).then(function () {
         }).then(function (profiles) {
           state.profiles = profiles;
           restoreTimer(profiles);
-          try {
-            starter = JSON.parse(localStorage.getItem("lockbox_starter"));
-            if (starter && !profiles.some(function (p) { return p.id === starter.profileId; })) starter = null;
-            if (starter) localStorage.setItem("lockbox_active_profile", starter.profileId);
-          } catch (e) { starter = null; }
           var savedId = localStorage.getItem("lockbox_active_profile");
           state.activeProfile = profiles.find(function (p) { return p.id === savedId; }) || profiles[0];
           return loadProfile(state.activeProfile.id).then(function () {
             if (state.timer.running) { state.timer.intervalId = setInterval(onTimerTick, 250); onTimerTick(); }
-            if (starter) runStarter();
           });
         });
       }
